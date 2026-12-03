@@ -257,53 +257,64 @@ body.studio{--accent:#a04330;--ink:#362e2b;--tint:#faf5ed;--paper:#fffcf6;--line
     const topicBox=document.getElementById('topics');Object.keys(menu).forEach((name,i)=>{const b=document.createElement('button');b.className='topic'+(i?'':' active');b.textContent=name;b.onclick=()=>showTopic(name);topicBox.appendChild(b)});showTopic(Object.keys(menu)[0]);
   </script>
 <style>
-#leaveDialog{--forest:#144f42;box-sizing:border-box;border:0;border-radius:22px;padding:0;color:#193e35;width:min(630px,94vw);max-height:90vh;max-height:90dvh;box-shadow:0 22px 75px #102d2866;background:#fff}
-#leaveDialog::backdrop{background:#142c28aa}
+#leaveDialog{--forest:#92432f;box-sizing:border-box;border:0;border-radius:22px;padding:0;color:#3e302a;width:min(630px,94vw);max-height:90vh;max-height:90dvh;box-shadow:0 22px 75px #37211945;background:#fff}
+#leaveDialog::backdrop{background:#30261f99}
 #leaveDialog header{position:sticky;top:0;z-index:1;background:linear-gradient(112deg,#104f43,#18765e);color:white;display:flex;align-items:center;justify-content:space-between;padding:16px 22px}
 #leaveDialog h2{display:flex;align-items:center;gap:12px;font-size:1.35rem;margin:0;color:white}
-#leaveDialog h2::before{content:"";width:22px;height:20px;border:2px solid #c6ecd9;border-radius:5px;background:linear-gradient(to bottom,transparent 5px,#c6ecd9 5px 7px,transparent 7px)}
+#leaveDialog h2::before{content:"";width:22px;height:20px;border:2px solid #f6d3af;border-radius:5px;background:linear-gradient(to bottom,transparent 5px,#f6d3af 5px 7px,transparent 7px)}
 #leaveDialog .modal-close{color:white;background:#ffffff24;border:1px solid #ffffff70}
-.leave-switch{display:flex;gap:4px;margin:16px 20px 0;padding:4px;background:#ecf2ef;border-radius:13px}
-.leave-switch button{flex:1;padding:10px 4px;border:0;border-radius:9px;background:transparent;color:#45625a;font:inherit;font-weight:700}
+.leave-switch{display:flex;gap:4px;margin:16px 20px 0;padding:4px;background:#f0e7dd;border-radius:13px}
+.leave-switch button{flex:1;padding:10px 4px;border:0;border-radius:9px;background:transparent;color:#695348;font:inherit;font-weight:700}
 .leave-switch button[aria-pressed=true]{background:var(--forest);color:white}
 #leaveDialog section{padding:8px 20px 22px}
 #leaveDialog label{display:block;margin:10px 0;font-weight:650;font-size:.94rem}
-#leaveDialog input,#leaveDialog select{font:inherit;width:100%;min-width:0;box-sizing:border-box;background:white;color:#193e35;border:1px solid #9bb5a9;border-radius:9px;padding:9px;margin-top:4px;min-height:44px}
-#leaveDialog :focus-visible{outline:3px solid #237ab2;outline-offset:2px}
+#leaveDialog input,#leaveDialog select{font:inherit;width:100%;min-width:0;box-sizing:border-box;background:white;color:#3e302a;border:1px solid #c9b8a7;border-radius:9px;padding:9px;margin-top:4px;min-height:44px}
+#leaveDialog :focus-visible{outline:3px solid #965037;outline-offset:2px}
 #leaveDialog p{font-size:.92rem;line-height:1.55;margin:8px 0}
 #leaveDialog .fields,#serviceAnswer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
-#serviceAnswer,#specialAnswer{margin:8px 0;color:#465d53}
+#serviceAnswer,#specialAnswer{margin:8px 0;color:#65554c}
 #leaveDialog .leave-card{border-radius:14px;border:1px solid #b4d6c2;border-top:4px solid #22815f;background:#eff8f1;padding:14px;margin:4px 0;color:#124a38}
 #leaveDialog .tenure{background:#edf4fb;border-color:#bad1e6;border-top-color:#3278a8;color:#174e75}
-#leaveDialog .occasion{background:#fff5e7;border-color:#ecd0a1;border-top-color:#c3771e;color:#70440e}
+#leaveDialog .occasion{background:#faf0df;border-color:#d9c6a9;border-top-color:#ac7440;color:#67432a}
 #leaveDialog .leave-card h3{font-size:.92rem;margin:0 0 6px;color:inherit}
 #leaveDialog .leave-card strong{display:block;font-size:1.85rem;line-height:1.25;letter-spacing:-.04em}
 #leaveDialog .leave-card p{margin:7px 0 0}
 #leaveDialog .legacy-note{grid-column:1/-1;border-left:3px solid #d49227;background:#fff7e7;color:#694b19;padding:8px 12px}
-#leaveDialog details{margin-top:12px;border-top:1px solid #d6e3db;padding-top:10px}
-#leaveDialog summary{cursor:pointer;font-weight:700;color:#37594c}
+#leaveDialog details{margin-top:12px;border-top:1px solid #decec0;padding-top:10px}
+#leaveDialog summary{cursor:pointer;font-weight:700;color:#723d2b}
 #leaveDialog [hidden]{display:none}
-.actions{flex-wrap:wrap}.actions #openLeave{background:#e5f4ec;color:#15583f;border:1px solid #a2cbb6;font-weight:750}.actions #openLeave:hover{background:#d4eddf}.actions #openLeave:focus-visible{outline:3px solid #237ab2;outline-offset:3px}
+.actions{flex-wrap:wrap}.actions #openLeave{background:#e5f4ec;color:#15583f;border:1px solid #a2cbb6;font-weight:750}.actions #openLeave:hover{background:#d4eddf}.actions #openLeave:focus-visible{outline:3px solid #965037;outline-offset:3px}
 @media(max-width:480px){#serviceAnswer{grid-template-columns:1fr}#leaveDialog section{padding-inline:15px}.leave-switch{margin-inline:15px}#leaveDialog .fields{grid-template-columns:1fr}#leaveDialog .fields label{margin:5px 0}}
 
-#leaveDialog{width:min(680px,94vw);background:#fbfcfa}
-#leaveDialog header{background:radial-gradient(ellipse at 92% 105%,#277865 0,transparent 58%),#123f36}
-#leaveDialog .annual,#leaveDialog .tenure{position:relative;isolation:isolate;overflow:hidden;border:0;padding:18px 20px;color:white;box-shadow:0 4px 12px #153f3612}
-#leaveDialog .annual{background:linear-gradient(120deg,#105547,#24755f)}
-#leaveDialog .tenure{background:linear-gradient(120deg,#20456a,#356786)}
+#leaveDialog{width:min(680px,94vw);background:#fffaf3}
+#leaveDialog header{background:radial-gradient(ellipse at 92% 105%,#ac6244 0,transparent 58%),#713829}
+#leaveDialog .annual,#leaveDialog .tenure{position:relative;isolation:isolate;overflow:hidden;border:0;padding:18px 20px;color:white;box-shadow:0 4px 12px #563a2314}
+#leaveDialog .annual{background:linear-gradient(120deg,#823b2b,#a65339)}
+#leaveDialog .tenure{background:linear-gradient(120deg,#483e40,#655553)}
 #leaveDialog .annual::after,#leaveDialog .tenure::after{content:"";position:absolute;z-index:-1;pointer-events:none;right:-54px;top:-62px;width:148px;height:148px;border:1px solid #ffffff26;border-radius:50%;box-shadow:0 0 0 14px #ffffff09,0 0 0 32px #ffffff07}
 #leaveDialog .annual strong,#leaveDialog .tenure strong{font-size:2.25rem;color:white;font-variant-numeric:tabular-nums}
-#leaveDialog .annual p,#leaveDialog .tenure p{color:#f1f7f4}
-#leaveForecast{border:1px solid #d3e1d9;border-radius:16px;padding:16px 18px;background:white;margin:14px 0}
-#leaveForecast h3{font-size:1.12rem;margin:0;color:#164c3c}
-#leaveForecast>p{font-size:.87rem;color:#49645a}
+#leaveDialog .annual p,#leaveDialog .tenure p{color:#fff5ea}
+#leaveForecast{border:1px solid #dfcebf;border-radius:16px;padding:16px 18px;background:white;margin:14px 0}
+#leaveForecast h3{font-size:1.12rem;margin:0;color:#5c382a}
+#leaveForecast>p{font-size:.87rem;color:#6b594c}
 #forecastRows{padding:0;list-style:none;margin:14px 0 0}
-#forecastRows li{position:relative;display:grid;grid-template-columns:4.4rem minmax(0,1fr);gap:10px;margin-left:5px;border-left:2px solid #cadfd5;padding:0 0 16px 16px}
+#forecastRows li{position:relative;display:grid;grid-template-columns:4.4rem minmax(0,1fr);gap:10px;margin-left:5px;border-left:2px solid #dfc8b7;padding:0 0 16px 16px}
 #forecastRows li:last-child{border-color:transparent;padding-bottom:0}
-#forecastRows li::before{content:"";position:absolute;top:5px;left:-5px;width:8px;height:8px;border-radius:50%;background:#308269;box-shadow:0 0 0 3px #edf6ef}
-#forecastRows time{color:#38564c;font-weight:750}
-#forecastRows strong{color:#155946;font-size:1.08rem}
-#forecastRows .forecast-note{margin:4px 0 0;font-size:.88rem;color:#415a51}
+#forecastRows li::before{content:"";position:absolute;top:5px;left:-5px;width:8px;height:8px;border-radius:50%;background:#a0573b;box-shadow:0 0 0 3px #f7ece2}
+#forecastRows time{color:#67473b;font-weight:750}
+#forecastRows strong{color:#81412e;font-size:1.08rem}
+#forecastRows .forecast-note{margin:4px 0 0;font-size:.88rem;color:#5f534b}
+
+#leaveDialog header{padding-block:19px;border-bottom:3px solid #d9b08e}
+#leaveDialog h2{font-family:Batang,"AppleMyungjo",serif;letter-spacing:-.045em;font-size:1.45rem}
+#leaveDialog .fields{padding:8px 14px;background:#fff;border:1px solid #e3d5c8;border-radius:12px}
+#leaveDialog #hireDate{border-color:#a77457}
+#leaveDialog #leaveToday{color:#6a584c;margin:10px 0 12px}
+#leaveDialog #serviceAnswer{display:block}
+#leaveDialog #serviceAnswer:has(.leave-card){display:grid}
+#leaveDialog .annual strong+p{color:#fff1e3}
+#leaveDialog #serviceAnswer:not(:has(.leave-card)),#leaveDialog #specialAnswer:not(:has(.leave-card)){font-size:.92rem;color:#6a584c;padding:5px 2px}
+#leaveDialog .leave-card{word-break:keep-all;overflow-wrap:anywhere}
 </style>
 <dialog id="leaveDialog" aria-labelledby="leaveHeading">
 <header><h2 id="leaveHeading">휴가 일수 계산기</h2><button type="button" class="modal-close" aria-label="휴가 창 닫기" id="closeLeave">×</button></header>
