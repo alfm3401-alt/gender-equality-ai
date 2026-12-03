@@ -57,7 +57,12 @@ body.studio{--accent:#a04330;--ink:#362e2b;--tint:#faf5ed;--paper:#fffcf6;--line
 .studio .shell :focus-visible{outline:3px solid #246982;outline-offset:3px}
 @media(max-width:780px){.studio main{padding:18px 16px;gap:20px}.studio .hero .poster-band{height:110px;border-radius:32px 8px 8px 8px;margin-bottom:12px}.studio h1{font-size:clamp(29px,7vw,43px);margin:7px 0}.studio .hero h1 .brush:before{content:" "}.studio .hero .lead{margin:8px 0}.studio .help-actions{margin-top:12px}.studio .trust{margin:10px 0 0}.studio .chat{height:clamp(455px,67svh,600px)}.studio .support{grid-column:1}}
 </style>
-</head>
+<style>
+.studio .chat{height:clamp(560px,76vh,810px)}
+#messages{min-height:0;overflow-anchor:none}
+#messages .msg{flex:0 0 auto;animation:none}
+@media(max-width:780px){.studio .chat{height:clamp(490px,81svh,730px)}}
+</style></head>
 <body class="studio">
   <div class="shell">
     <nav>
@@ -147,7 +152,28 @@ body.studio{--accent:#a04330;--ink:#362e2b;--tint:#faf5ed;--paper:#fffcf6;--line
       '직장 내 괴롭힘 및 고충상담':'[상담 준비 및 증거 보존]\n• 행위의 일시·장소·내용·반복 횟수와 업무상 필요성이 있었는지를 구체적으로 기록하세요.\n• 메신저, 이메일, 업무지시 자료, 녹취, 진료기록, 목격자 등 관련 자료는 삭제하거나 편집하지 말고 원본을 보존하세요.\n• 상담 시 비밀유지, 근무장소 변경, 배치전환, 유급휴가 등 필요한 보호조치와 원하는 해결방향을 함께 말할 수 있습니다.\n\n※ 괴롭힘 해당 여부는 관계의 우위, 업무상 적정범위와 피해 정도 등 사실관계를 종합해 판단합니다.'
     };
     function focusChat(){document.querySelector('.chat-wrap').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>document.getElementById('input').focus(),500)}
-    function add(text, cls, source=''){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;if(source){const s=document.createElement('div');s.className='source';s.textContent='근거 자료 · '+source;d.appendChild(s)}document.getElementById('messages').appendChild(d);document.getElementById('messages').scrollTop=9999}
+    function add(text, cls, source=''){
+      const list=document.getElementById('messages');
+      const item=document.createElement('div');
+      item.className='msg '+cls;
+      item.textContent=text;
+      if(source){
+        const citation=document.createElement('div');
+        citation.className='source';citation.textContent='근거 자료 · '+source;
+        item.append(citation);
+      }
+      list.append(item);
+      return item;
+    }
+    function showReply(item){
+      const list=item.parentElement;
+      const top=list.getBoundingClientRect().top;
+      list.scrollTop+=item.getBoundingClientRect().top-top-12;
+      const firstLine=item.getBoundingClientRect().top;
+      if(firstLine<0||firstLine>window.innerHeight-50){
+        window.scrollBy({top:firstLine-24,behavior:'instant'});
+      }
+    }
     const keywordLinks=[
       [['성희롱','성폭력','성적 농담','신체접촉'],'성희롱·성폭력 예방 및 대응','직장 내 성희롱은 어떻게 판단하나요?'],
       [['괴롭힘','폭언','욕설','따돌림','업무배제','심부름'],'직장 내 괴롭힘 및 고충상담','직장 내 괴롭힘이란?'],
@@ -164,8 +190,13 @@ body.studio{--accent:#a04330;--ink:#362e2b;--tint:#faf5ed;--paper:#fffcf6;--line
       '상담 내용은 어떻게 보호되나요?':'이 화면에 입력한 내용은 서버로 전송하거나 저장하지 않으며, 브라우저를 닫으면 사라집니다. 이름·연락처 등 개인정보는 입력하지 마세요. 이 도구는 정보 안내용이며 정식 상담·신고 접수 또는 법률 자문을 대신하지 않습니다.'
     };
     let lastDetailGuideTopic='';
-    function answer(text,topicHint=''){let found=null,topic=topicHint;const specialReply=specialAnswers[text]||'';if(topicHint&&menu[topicHint])found=menu[topicHint].find(x=>x[0]===text)||null;if(!found&&!specialReply){outer:for(const [name,items] of Object.entries(menu)){for(const x of items){if(x[0]===text||text.includes(x[0].replace(/[?·]/g,''))){found=x;topic=name;break outer}}}}if(!found&&!specialReply){const normalized=text.replace(/\s+/g,' ').toLowerCase();const link=keywordLinks.find(([words])=>words.some(word=>normalized.includes(word.toLowerCase())));if(link){topic=link[1];found=menu[topic].find(x=>x[0]===link[2])||null;showTopic(topic)}}let reply=specialReply||(found?found[1]:'입력한 내용에 맞는 고정답변을 찾지 못했습니다. 이름·연락처 등 개인정보는 입력하지 말고, 위의 분야와 질문 메뉴에서 가장 가까운 항목을 선택해 주세요. 이 도구는 안내용이며 정식 신고 접수나 법률 자문을 대신하지 않습니다.');const t=document.getElementById('typing');t.style.display='block';setTimeout(()=>{t.style.display='none';add(reply,'bot'+(topic==='관련 법령·공단 규정'?' long':''),found?found[2]:'');if(found){const topicChanged=lastDetailGuideTopic!==topic;lastDetailGuideTopic=topic;if(detailGuide[topic]&&topicChanged)setTimeout(()=>add(detailGuide[topic],'bot guide'),120)}},500)}
-    function ask(text,topicHint=''){add(text,'user');answer(text,topicHint)}
+    function answer(text,topicHint=''){let found=null,topic=topicHint;const specialReply=specialAnswers[text]||'';if(topicHint&&menu[topicHint])found=menu[topicHint].find(x=>x[0]===text)||null;if(!found&&!specialReply){outer:for(const [name,items] of Object.entries(menu)){for(const x of items){if(x[0]===text||text.includes(x[0].replace(/[?·]/g,''))){found=x;topic=name;break outer}}}}if(!found&&!specialReply){const normalized=text.replace(/\s+/g,' ').toLowerCase();const link=keywordLinks.find(([words])=>words.some(word=>normalized.includes(word.toLowerCase())));if(link){topic=link[1];found=menu[topic].find(x=>x[0]===link[2])||null;showTopic(topic)}}let reply=specialReply||(found?found[1]:'입력한 내용에 맞는 고정답변을 찾지 못했습니다. 이름·연락처 등 개인정보는 입력하지 말고, 위의 분야와 질문 메뉴에서 가장 가까운 항목을 선택해 주세요. 이 도구는 안내용이며 정식 신고 접수나 법률 자문을 대신하지 않습니다.');const item=add(reply,'bot'+(topic==='관련 법령·공단 규정'?' long':''),found?found[2]:'');
+      if(found){
+        const changed=lastDetailGuideTopic!==topic;lastDetailGuideTopic=topic;
+        if(changed&&detailGuide[topic])add(detailGuide[topic],'bot guide');
+      }
+      showReply(item);
+    }    function ask(text,topicHint=''){add(text,'user');answer(text,topicHint)}
     function send(e){e.preventDefault();const i=document.getElementById('input');const v=i.value.trim();if(!v)return;ask(v);i.value=''}
     const popupInfo={
       principles:{title:'안내 원칙',body:'• 이 화면에 입력한 내용은 서버로 전송하거나 저장하지 않습니다.\n• 브라우저를 닫으면 화면의 대화 내용은 사라집니다.\n• 이름·연락처 등 개인정보는 입력하지 마세요.\n• 답변은 제공된 자료를 바탕으로 한 정보 안내입니다.\n• 구체적인 사건의 판단은 사실관계와 공식 절차를 통해 이루어집니다.',note:'이 사이트는 정식 상담·신고 접수창구 또는 법률 자문을 대신하지 않습니다. 제도 신청·상담·신고 전 최신 규정과 담당자 안내를 확인해 주세요.'},
