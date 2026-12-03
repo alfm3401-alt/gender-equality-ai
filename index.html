@@ -91,6 +91,10 @@ body.studio{--accent:#a04330;--ink:#362e2b;--tint:#faf5ed;--paper:#fffcf6;--line
 .help-actions button[data-member-tool]{color:#743d29;background:#fffaf4;border:1px solid #c9ac97}
 .quick-actions [data-member-tool]{grid-column:1/-1}
 @media(max-width:560px){.studio .help-actions{display:grid;grid-template-columns:1fr 1fr}.studio .help-actions .primary{grid-column:1/-1}}
+</style><style>
+.studio main>.left-tools{grid-column:1;grid-row:2;align-self:start;display:grid;gap:8px;margin:0}
+.studio .left-tools button{text-align:left;padding:13px 16px;width:100%}
+@media(max-width:780px){.studio main>.left-tools{grid-column:auto;grid-row:auto;border-top:1px solid var(--line);padding-top:12px}}
 </style></head>
 <body class="studio">
   <div class="shell">
@@ -99,7 +103,7 @@ body.studio{--accent:#a04330;--ink:#362e2b;--tint:#faf5ed;--paper:#fffcf6;--line
       <div class="navlinks" aria-label="주요 안내"><button type="button" onclick="openModal('committee')">위원회 소개</button><button type="button" onclick="openModal('consulting')">상담 안내</button><button type="button" onclick="openModal('rights')">권리 자료</button></div>
       <span><a class="gpt-link" href="https://chatgpt.com/g/g-6a7a6e0ad58481919551eaed63379e86-yangseongpyeongdeung-aiege-muleoboseyo" target="_blank" rel="noopener">기존 GPT ↗</a><button class="nav-cta" onclick="focusChat()">온라인 안내 시작</button></span>
     </nav>
-    <main><section class="hero"><button type="button" class="poster-band" onclick="openModal('committee')" aria-label="위원회 소개와 전체 포스터 보기"><svg class="poster-scene" viewBox="0 208 452 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><image href="assets/gender-equality-committee-poster.jpg" width="452" height="640"/></svg></button><span class="eyebrow">조합원을 위한 24시간 권리 안내</span><h1>함께 만드는<br><span class="brush">행복한 일터</span></h1><p class="lead">직장 내 성차별과 성희롱, 임신·출산·돌봄에 필요한 제도와 상담 절차를 안내합니다.</p><div class="help-actions"><button class="primary" onclick="openMenuModal()">안내 메뉴 보기</button><button id="openLeave" type="button" aria-haspopup="dialog" aria-controls="leaveDialog">휴가 일수 계산기</button><button type="button" data-member-tool="compare" aria-haspopup="dialog">제도 비교하기</button></div><div class="trust"><span><b>✓</b>로그인 없이 이용</span><span><b>✓</b>입력 내용 전송·저장 안 함</span></div><button class="principle" onclick="openModal('principles')">안내 원칙 보기</button></section><section class="chat-wrap" id="chat" aria-label="주택관리공단 노동조합 양성평등위원회 충북지부 온라인 안내">
+    <main><section class="hero"><button type="button" class="poster-band" onclick="openModal('committee')" aria-label="위원회 소개와 전체 포스터 보기"><svg class="poster-scene" viewBox="0 208 452 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><image href="assets/gender-equality-committee-poster.jpg" width="452" height="640"/></svg></button><span class="eyebrow">조합원을 위한 24시간 권리 안내</span><h1>함께 만드는<br><span class="brush">행복한 일터</span></h1><p class="lead">직장 내 성차별과 성희롱, 임신·출산·돌봄에 필요한 제도와 상담 절차를 안내합니다.</p><div class="help-actions"><button class="primary" onclick="openMenuModal()">안내 메뉴 보기</button><button id="openLeave" type="button" aria-haspopup="dialog" aria-controls="leaveDialog">휴가 일수 계산기</button></div><div class="trust"><span><b>✓</b>로그인 없이 이용</span><span><b>✓</b>입력 내용 전송·저장 안 함</span></div><button class="principle" onclick="openModal('principles')">안내 원칙 보기</button></section><div class="member-links left-tools" role="group" aria-label="상담 준비와 제도 비교"><button type="button" data-member-tool="prep" aria-haspopup="dialog">내가 상담 전에 챙길 내용</button><button type="button" data-member-tool="compare" aria-haspopup="dialog">제도 비교하기</button></div><section class="chat-wrap" id="chat" aria-label="주택관리공단 노동조합 양성평등위원회 충북지부 온라인 안내">
         
         <div class="chat">
           <div class="chat-head"><div class="avatar"><img src="union-symbol.png" alt="주택관리공단 노동조합 심볼"></div><div class="who"><b>조합원 권리 안내</b><small>주택관리공단 노동조합 양성평등위원회 충북지부</small></div><span class="online" title="온라인"></span></div>
@@ -111,7 +115,7 @@ body.studio{--accent:#a04330;--ink:#362e2b;--tint:#faf5ed;--paper:#fffcf6;--line
           <div class="chips" id="chips"></div>
           <form class="composer" onsubmit="send(event)"><input id="input" autocomplete="off" aria-label="안내 검색어" placeholder="메뉴를 선택하거나 핵심 단어를 입력해 주세요" /><button class="send" aria-label="보내기">↑</button></form>
         </div>
-        </section><aside class="support"><h2>상담·문의</h2><div class="quick-actions" aria-label="상담 바로가기"><button onclick="quickContact()">고충상담원 확인</button><button onclick="quickUnion()">노동조합 문의 안내</button><button type="button" data-member-tool="prep" aria-haspopup="dialog">내가 상담 전에 챙길 내용</button></div>
+        </section><aside class="support"><h2>상담·문의</h2><div class="quick-actions" aria-label="상담 바로가기"><button onclick="quickContact()">고충상담원 확인</button><button onclick="quickUnion()">노동조합 문의 안내</button></div>
         <div class="notice"><span class="lock">🔒</span><span><b>개인정보를 입력하지 마세요</b>입력 내용은 서버로 전송하거나 저장하지 않으며, 브라우저를 닫으면 사라집니다. 이 화면은 정보 안내용으로 정식 신고 접수창구나 법률 자문을 대신하지 않습니다. 제도 신청·상담·신고 전 최신 공단 규정과 담당자 안내를 확인해 주세요.</span></div>
       </aside></main>
     <footer class="site-foot"><strong>최종 업데이트: 2026년 12월 4일</strong><span>콘텐츠 관리자: 주택관리공단 노동조합 충북지부장 유미르</span></footer>
