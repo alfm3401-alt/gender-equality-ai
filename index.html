@@ -108,7 +108,7 @@ body.studio{--accent:#a04330;--ink:#362e2b;--tint:#faf5ed;--paper:#fffcf6;--line
 body.classic .partners{display:none}
 @media(min-width:1200px){.studio:not(.classic) .shell main{position:relative;width:min(1150px,calc(100% - 230px));left:-92px}.studio:not(.classic) .partners{position:absolute;left:calc(100% + 12px);top:0;width:184px;margin:0;box-shadow:0 6px 15px #5938210d}.partners .external{display:none}}
 @media(min-width:1550px){.studio:not(.classic) .shell main{left:0}}
-</style></head>
+</style><style>#clearConversation,.answer-options button{font:inherit;font-size:13px;border:1px solid var(--line);color:var(--ink);background:white;border-radius:8px;padding:8px;cursor:pointer}#clearConversation{flex:none}.answer-options{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}#leaveDialog #balanceBox{background:white;border:1px solid var(--line);border-radius:12px;padding:12px}#balanceResult{font-weight:700}</style></head>
 <body class="studio">
   <div class="shell">
     <nav>
@@ -120,7 +120,7 @@ body.classic .partners{display:none}
     <main><section class="hero"><button type="button" class="poster-band" onclick="openModal('committee')" aria-label="위원회 소개와 전체 포스터 보기"><svg class="poster-scene" viewBox="0 208 452 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><image href="assets/gender-equality-committee-poster.jpg" width="452" height="640"/></svg></button><span class="eyebrow">조합원을 위한 24시간 권리 안내</span><h1>함께 만드는<br><span class="brush">행복한 일터</span></h1><p class="lead">직장 내 성차별과 성희롱, 임신·출산·돌봄에 필요한 제도와 상담 절차를 안내합니다.</p><div class="help-actions"><button class="primary" onclick="openMenuModal()">안내 메뉴 보기</button><button id="openLeave" type="button" aria-haspopup="dialog" aria-controls="leaveDialog">휴가 일수 계산기</button></div><div class="trust"><span><b>✓</b>로그인 없이 이용</span><span><b>✓</b>입력 내용 전송·저장 안 함</span></div><button class="principle" onclick="openModal('principles')">안내 원칙 보기</button></section><div class="member-links left-tools" role="group" aria-label="상담 준비와 제도 비교"><button type="button" data-member-tool="prep" aria-haspopup="dialog">내가 상담 전에 챙길 내용</button><button type="button" data-member-tool="compare" aria-haspopup="dialog">제도 비교하기</button></div><section class="chat-wrap" id="chat" aria-label="주택관리공단 노동조합 양성평등위원회 충북지부 온라인 안내">
         
         <div class="chat">
-          <div class="chat-head"><div class="avatar"><img src="union-symbol.png" alt="주택관리공단 노동조합 심볼"></div><div class="who"><b>조합원 권리 안내</b><small>주택관리공단 노동조합 양성평등위원회 충북지부</small></div><span class="online" title="온라인"></span></div>
+          <div class="chat-head"><div class="avatar"><img src="union-symbol.png" alt="주택관리공단 노동조합 심볼"></div><div class="who"><b>조합원 권리 안내</b><small>주택관리공단 노동조합 양성평등위원회 충북지부</small></div><button id="clearConversation" type="button" onclick="clearConversation()">대화 지우기</button></div>
           <div class="messages" id="messages">
             <div class="msg bot">안녕하세요. 어떤 안내가 필요하세요?<br>아래에서 분야와 질문을 고르거나 궁금한 내용을 입력해 주세요.<small>양성평등위원회 충북지부</small></div>
           </div>
@@ -260,7 +260,51 @@ body.classic .partners{display:none}
       '상담 내용은 어떻게 보호되나요?':'이 화면에 입력한 내용은 서버로 전송하거나 저장하지 않으며, 브라우저를 닫으면 사라집니다. 이름·연락처 등 개인정보는 입력하지 마세요. 이 도구는 정보 안내용이며 정식 상담·신고 접수 또는 법률 자문을 대신하지 않습니다.'
     };
     let lastDetailGuideTopic='';
-    function answer(text,topicHint=''){let found=null,topic=topicHint;const specialReply=specialAnswers[text]||'';if(topicHint&&menu[topicHint])found=menu[topicHint].find(x=>x[0]===text)||null;if(!found&&!specialReply){outer:for(const [name,items] of Object.entries(menu)){for(const x of items){if(x[0]===text||text.includes(x[0].replace(/[?·]/g,''))){found=x;topic=name;break outer}}}}if(!found&&!specialReply){const normalized=text.replace(/\s+/g,' ').toLowerCase();const link=keywordLinks.find(([words])=>words.some(word=>normalized.includes(word.toLowerCase())));if(link){topic=link[1];found=menu[topic].find(x=>x[0]===link[2])||null;showTopic(topic)}}let reply=specialReply||(found?found[1]:'입력한 내용에 맞는 고정답변을 찾지 못했습니다. 이름·연락처 등 개인정보는 입력하지 말고, 위의 분야와 질문 메뉴에서 가장 가까운 항목을 선택해 주세요. 이 도구는 안내용이며 정식 신고 접수나 법률 자문을 대신하지 않습니다.');const item=add(reply,'bot'+(topic==='관련 법령·공단 규정'?' long':''),found?found[2]:'');
+    const welcomeMessages=document.getElementById('messages').cloneNode(true);
+    function clearConversation(){
+      const list=document.getElementById('messages');
+      list.replaceChildren(...Array.from(welcomeMessages.children,node=>node.cloneNode(true)));
+      document.getElementById('input').value='';
+      lastDetailGuideTopic='';showTopic(Object.keys(menu)[0]);list.scrollTop=0;
+    }
+    function suggestAnswers(options){
+      const item=add(options.length?'어떤 안내가 필요하세요?':'원하는 답을 찾지 못했어요. 분야를 선택해 질문을 살펴보세요.','bot');
+      const actions=document.createElement('div');actions.className='answer-options';
+      for(const [label,action] of options.length?options:Object.keys(menu).map(name=>[name,()=>{showTopic(name);document.querySelector('#chips button')?.focus()}])){
+        const button=document.createElement('button');button.type='button';button.textContent=label;button.onclick=action;actions.append(button);
+      }
+      item.append(actions);showReply(item);
+    }
+    function answer(text,topicHint=''){
+      const norm=value=>value.toLowerCase().replace(/[\s?·.!]/g,'');
+      const query=norm(text), specialReply=specialAnswers[text];
+      let topic=topicHint,found=menu[topic]?.find(x=>x[0]===text);
+      if(!found&&!specialReply){
+        let matches=[];
+        for(const [group,rows] of Object.entries(menu)){
+          for(const row of rows)if(query.includes(norm(row[0])))matches.push([group,row]);
+        }
+        const general=/^(어디에?상담|상담(은|을)?어디|상담문의|상담받고싶|상담하고싶|상담$)/.test(query);
+        if(!matches.length&&!general){
+          for(const [words,group,title] of keywordLinks){
+            if(words.some(word=>query.includes(norm(word)))){
+              const row=menu[group].find(x=>x[0]===title);
+              if(row&&!matches.some(([g,r])=>g===group&&r===row))matches.push([group,row]);
+            }
+          }
+        }
+        if(general||matches.length>1){
+          const options=general?[
+            ['성희롱·성폭력 상담',()=>{showTopic('성희롱·성폭력 예방 및 대응');ask('어디에 상담하나요?','성희롱·성폭력 예방 및 대응')}],
+            ['직장 내 괴롭힘 상담',()=>{showTopic('직장 내 괴롭힘 및 고충상담');ask('어디에 상담하나요?','직장 내 괴롭힘 및 고충상담')}],
+            ['노동조합 문의',quickUnion]
+          ]:matches.map(([g,row])=>[g+' · '+row[0],()=>{showTopic(g);ask(row[0],g)}]);
+          suggestAnswers(options);return;
+        }
+        if(!matches.length){suggestAnswers([]);return}
+        [topic,found]=matches[0];showTopic(topic);
+      }
+      const item=add(specialReply||found[1],'bot'+(topic==='관련 법령·공단 규정'?' long':''),found?found[2]:'');
       if(found){
         const changed=lastDetailGuideTopic!==topic;lastDetailGuideTopic=topic;
         appendReplyAction(item,topic,found[0]);
@@ -356,7 +400,7 @@ body.classic .partners{display:none}
 <label>입사일<input type="date" id="hireDate"></label>
 <label>직전 1년 출근율<select id="attendance"><option value="normal">80% 이상으로 가정</option><option value="low">80% 미만</option></select></label>
 <label hidden id="monthLabel">산정 대상 기간의 개근 월수<input id="fullMonths" type="number" step="1" min="0" max="12"></label>
-</div><div id="serviceAnswer" aria-live="polite"></div><div id="leaveForecast" hidden><h3>향후 3년 휴가 전망</h3><p>현재 산정 기준과 선택한 출근율로 계속 근무하는 경우입니다. 장기재직휴가는 구간이 바뀌는 해에 표시합니다.</p><ol id="forecastRows"></ol></div><details id="leaveTerms" hidden><summary>장기재직휴가 산정 기준</summary><p>구간당 1회 부여하며 1일 단위로 사용합니다. 휴직·정직·직위해제·강등에 따른 미근무 기간은 원칙적으로 제외합니다. 규정상 임신·육아 목적의 1년 이하 휴직, 법적 의무 수행 및 공무상 질병·부상 휴직은 산입합니다.</p></details></section>
+</div><div id="serviceAnswer" aria-live="polite"></div><details id="balanceBox" hidden><summary>내 예상 잔여 연차 계산</summary><p id="balanceBasis"></p><label>현재 사용기간에 쓴 연차 (일)<input type="number" min="0" step="any" id="usedDays" placeholder="예: 4.5"></label><label>인사기록상 해당 기간 부여 일수 (선택)<input type="number" min="0" step="any" id="actualDays" placeholder="실제 부여 일수를 아는 경우"></label><p id="balanceResult" role="status"></p></details><div id="leaveForecast" hidden><h3>향후 3년 휴가 전망</h3><p>현재 산정 기준과 선택한 출근율로 계속 근무하는 경우입니다. 장기재직휴가는 구간이 바뀌는 해에 표시합니다.</p><ol id="forecastRows"></ol></div><details id="leaveTerms" hidden><summary>장기재직휴가 산정 기준</summary><p>구간당 1회 부여하며 1일 단위로 사용합니다. 휴직·정직·직위해제·강등에 따른 미근무 기간은 원칙적으로 제외합니다. 규정상 임신·육아 목적의 1년 이하 휴직, 법적 의무 수행 및 공무상 질병·부상 휴직은 산입합니다.</p></details></section>
 <section id="specialPanel" hidden><label>휴가 사유<select id="leaveReason"><option value="">사유를 선택하세요</option></select></label>
 <label hidden id="eventLabel"><span></span><input type="date" id="leaveEvent"></label>
 <label hidden id="secondLabel"><span></span><input type="date" id="leaveSecond"></label>
@@ -417,7 +461,25 @@ function renderForecast(h,periods){
  $('leaveForecast').hidden=false;
 }
 
+function renderBalance(h,years){
+ const start=anniversary(h,years*12), end=plus(anniversary(h,(years+1)*12),-1);
+ let basis=null;
+ if(years===0){
+   basis=0;for(let m=1;m<=11;m++)if(anniversary(h,m)<=today)basis++;
+ }else if($('attendance').value==='normal')basis=annualDays(years);
+ else if(start.getUTCFullYear()===year&&$('fullMonths').value!==''&&$('fullMonths').validity.valid)basis=$('fullMonths').valueAsNumber;
+ const actual=$('actualDays'),used=$('usedDays');
+ $('balanceBox').hidden=false;
+ $('balanceBasis').textContent='사용기간 '+iso(start)+' ~ '+iso(end)+' · '+(basis===null?'실제 부여 일수를 입력하세요.':'예상 부여 '+basis+'일'+(years===0?' (오늘까지 매월 개근 가정)':'')+'.')+' 이월·선사용 등 별도 조정 내역은 포함하지 않습니다.';
+ if(actual.value!=='')basis=actual.valueAsNumber;
+ const result=$('balanceResult');
+ if(!actual.validity.valid||!used.validity.valid){result.textContent='0 이상의 일수를 입력하세요.';return}
+ if(used.value===''||basis===null){result.textContent='부여 일수와 사용분이 확인되면 잔여 일수가 표시됩니다.';return}
+ const diff=Math.round((basis-used.valueAsNumber)*10000)/10000;
+ result.textContent=diff<0?'사용분이 부여 일수보다 '+(-diff)+'일 많습니다. 이월·선사용 내역을 확인하세요.':'입력 기준 예상 잔여 연차 '+diff+'일';
+}
 function service(){
+ $('balanceBox').hidden=true;
  const output=$('serviceAnswer'), monthly=$('monthLabel');monthly.hidden=true;$('leaveForecast').hidden=true;$('forecastRows').replaceChildren();output.replaceChildren();$('leaveTerms').hidden=true;
  if(!hire.value||!hire.validity.valid){output.textContent='오늘까지의 입사일을 입력하세요.';return}
  const h=date(hire.value), years=yearsAt(h,today);
@@ -446,6 +508,7 @@ function service(){
   const note=document.createElement('p');note.className='legacy-note';
   note.textContent='2020.7.6. 이전 입사자는 종전 규정 적용 대상입니다. 표시된 연차는 현행 산식의 참고값이므로 실제 일수는 인사담당자에게 확인하세요.';output.append(note);
  }
+ renderBalance(h,years);
  renderForecast(h,periods);
  $('leaveTerms').hidden=false;
 }
@@ -489,7 +552,8 @@ function special(){
 }
 $('openLeave').onclick=()=>{selectPanel(false);dialog.querySelectorAll('details').forEach(item=>item.open=false);service();special();dialog.showModal()};
 $('closeLeave').onclick=()=>dialog.close();
-dialog.addEventListener('close',()=>{for(const field of [hire,event,second,$('fullMonths'),reason])field.value='';$('attendance').selectedIndex=0;service();special()});
+for(const field of [$('actualDays'),$('usedDays')])field.oninput=()=>{if(hire.value&&hire.validity.valid){const h=date(hire.value);renderBalance(h,yearsAt(h,today))}};
+dialog.addEventListener('close',()=>{for(const field of [hire,event,second,$('fullMonths'),$('actualDays'),$('usedDays'),reason])field.value='';$('attendance').selectedIndex=0;service();special()});
 reason.onchange=()=>{event.value='';second.value='';special()};
 for(const field of [hire,$('attendance'),$('fullMonths')])field.oninput=service;
 event.oninput=second.oninput=special;
