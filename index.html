@@ -100,6 +100,14 @@ body.studio{--accent:#a04330;--ink:#362e2b;--tint:#faf5ed;--paper:#fffcf6;--line
 .studio .shell main{width:min(1150px,calc(100% - 40px));margin:18px auto 24px;padding:clamp(18px,2.3vw,32px);background:#fffdf8;border:1px solid #d1c1ad;border-radius:20px;box-shadow:0 8px 28px rgba(91,59,33,.09)}
 .studio .shell nav,.studio .site-foot{border-color:#cdbda9}
 @media(max-width:780px){.studio .shell main{width:calc(100% - 16px);margin:10px auto 16px;padding:15px 10px;border-radius:14px;box-shadow:0 3px 12px rgba(91,59,33,.07)}}
+</style><style>
+.partners{padding:14px;background:#fffaf3;border:1px solid #d4c1ac;border-radius:14px;color:#472e24;margin-top:12px}
+.partners h2{font-size:16px;margin:0 0 8px}
+.partners a{display:flex;align-items:center;gap:8px;border-top:1px solid #e4d7ca;text-decoration:none;color:inherit;padding:10px 2px}.partners a:hover,.partners a:focus-visible{background:#f3e8d9}.partners b,.partners small{display:block}.partners b{font-size:14px}.partners small{font-size:12px;color:#665349}.partners .external{margin-left:auto}
+.partners .symbol{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:10px;background:#f2dfcd;color:#78452e}.partners a:nth-of-type(even) .symbol{background:#e1ebe3;color:#395749}.partners svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+body.classic .partners{display:none}
+@media(min-width:1200px){.studio:not(.classic) .shell main{position:relative;width:min(1150px,calc(100% - 230px));left:-92px}.studio:not(.classic) .partners{position:absolute;left:calc(100% + 12px);top:0;width:184px;margin:0;box-shadow:0 6px 15px #5938210d}.partners .external{display:none}}
+@media(min-width:1550px){.studio:not(.classic) .shell main{left:0}}
 </style></head>
 <body class="studio">
   <div class="shell">
@@ -122,7 +130,8 @@ body.studio{--accent:#a04330;--ink:#362e2b;--tint:#faf5ed;--paper:#fffcf6;--line
           <form class="composer" onsubmit="send(event)"><input id="input" autocomplete="off" aria-label="안내 검색어" placeholder="메뉴를 선택하거나 핵심 단어를 입력해 주세요" /><button class="send" aria-label="보내기">↑</button></form>
         </div>
         </section><aside class="support"><h2>상담·문의</h2><div class="quick-actions" aria-label="상담 바로가기"><button onclick="quickContact()">고충상담원 확인</button><button onclick="quickUnion()">노동조합 문의 안내</button></div>
-        <div class="notice"><span class="lock">🔒</span><span><b>개인정보를 입력하지 마세요</b>입력 내용은 서버로 전송하거나 저장하지 않으며, 브라우저를 닫으면 사라집니다. 이 화면은 정보 안내용으로 정식 신고 접수창구나 법률 자문을 대신하지 않습니다. 제도 신청·상담·신고 전 최신 공단 규정과 담당자 안내를 확인해 주세요.</span></div>
+        <aside class="partners rail-right" aria-label="외부 상담기관"><h2>외부 상담기관</h2><a target="_blank" rel="noopener noreferrer" aria-label="고용노동부 고용·노동 상담 (새 창)" href="https://1350.moel.go.kr/home/hp/main/main.do"><span class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14v11H5zM9 7V5h6v2M5 11c4 2 10 2 14 0"/></svg></span><span><b>고용노동부</b><small>고용·노동 상담</small></span><span class="external" aria-hidden="true">↗</span></a><a target="_blank" rel="noopener noreferrer" aria-label="국가인권위원회 차별·인권침해 상담 (새 창)" href="https://case.humanrights.go.kr/"><span class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v16M7 20h10M4 8l16-2M6 8l-3 6h6zm12-1-3 6h6z"/></svg></span><span><b>국가인권위원회</b><small>차별·인권침해 상담</small></span><span class="external" aria-hidden="true">↗</span></a><a target="_blank" rel="noopener noreferrer" aria-label="여성긴급전화 1366 여성폭력 사이버 상담 (새 창)" href="https://women1366.kr/"><span class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v-1a8 8 0 0 1 16 0v5c0 3-2 4-5 4M4 11h3v6H4zm13 0h3v6h-3z"/></svg></span><span><b>여성긴급전화 1366</b><small>여성폭력 사이버 상담</small></span><span class="external" aria-hidden="true">↗</span></a><a href="https://www.klac.or.kr/" target="_blank" rel="noopener noreferrer" aria-label="대한법률구조공단 법률상담·예약 (새 창)"><span class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7l1 2 1-2h7v13h-7l-1 2-1-2H4zM12 7v12"/></svg></span><span><b>대한법률구조공단</b><small>법률상담·예약</small></span><span class="external" aria-hidden="true">↗</span></a><a href="https://cbwhc.or.kr/community/자주묻는질문/" target="_blank" rel="noopener noreferrer" aria-label="충북근로자건강센터 직무스트레스 상담 (새 창)"><span class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></span><span><b>충북근로자건강센터</b><small>직무스트레스 상담</small></span><span class="external" aria-hidden="true">↗</span></a></aside>
+<div class="notice"><span class="lock">🔒</span><span><b>개인정보를 입력하지 마세요</b>입력 내용은 서버로 전송하거나 저장하지 않으며, 브라우저를 닫으면 사라집니다. 이 화면은 정보 안내용으로 정식 신고 접수창구나 법률 자문을 대신하지 않습니다. 제도 신청·상담·신고 전 최신 공단 규정과 담당자 안내를 확인해 주세요.</span></div>
       </aside></main>
     <footer class="site-foot"><strong>최종 업데이트: 2026년 12월 4일</strong><span>콘텐츠 관리자: 주택관리공단 노동조합 충북지부장 유미르</span></footer>
   </div>
