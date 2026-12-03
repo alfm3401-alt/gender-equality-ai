@@ -77,6 +77,11 @@ body.studio{--accent:#a04330;--ink:#362e2b;--tint:#faf5ed;--paper:#fffcf6;--line
 .reply-guide{margin-top:12px;border-top:1px solid #dfd3c5;padding-top:4px}.reply-guide summary{cursor:pointer;padding:9px 0;color:#72442f;font-weight:700}.reply-guide div{padding:6px 10px;margin:2px 0;background:#fff7e9;border-radius:8px;white-space:pre-line}
 .reply-action{display:block;margin-top:12px;border:1px solid #bfa390;background:#fffaf4;color:#743e2b;border-radius:9px;padding:10px 14px;font-weight:700}
 #leaveDialog .annual strong+p{font-weight:700;font-size:.87rem;color:#eef8e9}
+</style><style>
+#leaveDialog #leaveHeading{font-family:system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:700;font-size:1.32rem;line-height:1.35;letter-spacing:-.025em}
+.studio .hero .poster-band{position:relative;aspect-ratio:452/169;height:auto;min-height:auto;flex:1 0 auto;border-radius:22px 10px 10px 10px}
+.studio .poster-scene{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:hidden}
+@media(max-width:780px){.studio .hero .poster-band{flex:none;max-width:500px}}
 </style></head>
 <body class="studio">
   <div class="shell">
@@ -85,7 +90,7 @@ body.studio{--accent:#a04330;--ink:#362e2b;--tint:#faf5ed;--paper:#fffcf6;--line
       <div class="navlinks" aria-label="주요 안내"><button type="button" onclick="openModal('committee')">위원회 소개</button><button type="button" onclick="openModal('consulting')">상담 안내</button><button type="button" onclick="openModal('rights')">권리 자료</button></div>
       <span><a class="gpt-link" href="https://chatgpt.com/g/g-6a7a6e0ad58481919551eaed63379e86-yangseongpyeongdeung-aiege-muleoboseyo" target="_blank" rel="noopener">기존 GPT ↗</a><button class="nav-cta" onclick="focusChat()">온라인 안내 시작</button></span>
     </nav>
-    <main><section class="hero"><button type="button" class="poster-band" onclick="openModal('committee')" aria-label="위원회 소개와 전체 포스터 보기"><img src="assets/gender-equality-committee-poster.jpg" alt="위원회 포스터 속 손을 모은 조합원들"></button><span class="eyebrow">조합원을 위한 24시간 권리 안내</span><h1>함께 만드는<br><span class="brush">행복한 일터</span></h1><p class="lead">직장 내 성차별과 성희롱, 임신·출산·돌봄에 필요한 제도와 상담 절차를 안내합니다.</p><div class="help-actions"><button class="primary" onclick="openMenuModal()">안내 메뉴 보기</button><button id="openLeave" type="button" aria-haspopup="dialog" aria-controls="leaveDialog">휴가 일수 계산기</button></div><div class="trust"><span><b>✓</b>로그인 없이 이용</span><span><b>✓</b>입력 내용 전송·저장 안 함</span></div><button class="principle" onclick="openModal('principles')">안내 원칙 보기</button></section><section class="chat-wrap" id="chat" aria-label="주택관리공단 노동조합 양성평등위원회 충북지부 온라인 안내">
+    <main><section class="hero"><button type="button" class="poster-band" onclick="openModal('committee')" aria-label="위원회 소개와 전체 포스터 보기"><svg class="poster-scene" viewBox="0 197 452 169" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><image href="assets/gender-equality-committee-poster.jpg" width="452" height="640"/></svg></button><span class="eyebrow">조합원을 위한 24시간 권리 안내</span><h1>함께 만드는<br><span class="brush">행복한 일터</span></h1><p class="lead">직장 내 성차별과 성희롱, 임신·출산·돌봄에 필요한 제도와 상담 절차를 안내합니다.</p><div class="help-actions"><button class="primary" onclick="openMenuModal()">안내 메뉴 보기</button><button id="openLeave" type="button" aria-haspopup="dialog" aria-controls="leaveDialog">휴가 일수 계산기</button></div><div class="trust"><span><b>✓</b>로그인 없이 이용</span><span><b>✓</b>입력 내용 전송·저장 안 함</span></div><button class="principle" onclick="openModal('principles')">안내 원칙 보기</button></section><section class="chat-wrap" id="chat" aria-label="주택관리공단 노동조합 양성평등위원회 충북지부 온라인 안내">
         
         <div class="chat">
           <div class="chat-head"><div class="avatar"><img src="union-symbol.png" alt="주택관리공단 노동조합 심볼"></div><div class="who"><b>조합원 권리 안내</b><small>주택관리공단 노동조합 양성평등위원회 충북지부</small></div><span class="online" title="온라인"></span></div>
