@@ -207,6 +207,25 @@
 #leaveDialog [hidden]{display:none}
 .actions{flex-wrap:wrap}.actions #openLeave{background:#e5f4ec;color:#15583f;border:1px solid #a2cbb6;font-weight:750}.actions #openLeave:hover{background:#d4eddf}.actions #openLeave:focus-visible{outline:3px solid #237ab2;outline-offset:3px}
 @media(max-width:480px){#serviceAnswer{grid-template-columns:1fr}#leaveDialog section{padding-inline:15px}.leave-switch{margin-inline:15px}#leaveDialog .fields{grid-template-columns:1fr}#leaveDialog .fields label{margin:5px 0}}
+
+#leaveDialog{width:min(680px,94vw);background:#fbfcfa}
+#leaveDialog header{background:radial-gradient(ellipse at 92% 105%,#277865 0,transparent 58%),#123f36}
+#leaveDialog .annual,#leaveDialog .tenure{position:relative;isolation:isolate;overflow:hidden;border:0;padding:18px 20px;color:white;box-shadow:0 4px 12px #153f3612}
+#leaveDialog .annual{background:linear-gradient(120deg,#105547,#24755f)}
+#leaveDialog .tenure{background:linear-gradient(120deg,#20456a,#356786)}
+#leaveDialog .annual::after,#leaveDialog .tenure::after{content:"";position:absolute;z-index:-1;pointer-events:none;right:-54px;top:-62px;width:148px;height:148px;border:1px solid #ffffff26;border-radius:50%;box-shadow:0 0 0 14px #ffffff09,0 0 0 32px #ffffff07}
+#leaveDialog .annual strong,#leaveDialog .tenure strong{font-size:2.25rem;color:white;font-variant-numeric:tabular-nums}
+#leaveDialog .annual p,#leaveDialog .tenure p{color:#f1f7f4}
+#leaveForecast{border:1px solid #d3e1d9;border-radius:16px;padding:16px 18px;background:white;margin:14px 0}
+#leaveForecast h3{font-size:1.12rem;margin:0;color:#164c3c}
+#leaveForecast>p{font-size:.87rem;color:#49645a}
+#forecastRows{padding:0;list-style:none;margin:14px 0 0}
+#forecastRows li{position:relative;display:grid;grid-template-columns:4.4rem minmax(0,1fr);gap:10px;margin-left:5px;border-left:2px solid #cadfd5;padding:0 0 16px 16px}
+#forecastRows li:last-child{border-color:transparent;padding-bottom:0}
+#forecastRows li::before{content:"";position:absolute;top:5px;left:-5px;width:8px;height:8px;border-radius:50%;background:#308269;box-shadow:0 0 0 3px #edf6ef}
+#forecastRows time{color:#38564c;font-weight:750}
+#forecastRows strong{color:#155946;font-size:1.08rem}
+#forecastRows .forecast-note{margin:4px 0 0;font-size:.88rem;color:#415a51}
 </style>
 <dialog id="leaveDialog" aria-labelledby="leaveHeading">
 <header><h2 id="leaveHeading">휴가 일수 계산기</h2><button type="button" class="modal-close" aria-label="휴가 창 닫기" id="closeLeave">×</button></header>
@@ -215,7 +234,7 @@
 <label>입사일<input type="date" id="hireDate"></label>
 <label>직전 1년 출근율<select id="attendance"><option value="normal">80% 이상으로 가정</option><option value="low">80% 미만</option></select></label>
 <label hidden id="monthLabel">산정 대상 기간의 개근 월수<input id="fullMonths" type="number" step="1" min="0" max="12"></label>
-</div><div id="serviceAnswer" aria-live="polite"></div><details id="leaveTerms" hidden><summary>장기재직휴가 산정 기준</summary><p>구간당 1회 부여하며 1일 단위로 사용합니다. 휴직·정직·직위해제·강등에 따른 미근무 기간은 원칙적으로 제외합니다. 규정상 임신·육아 목적의 1년 이하 휴직, 법적 의무 수행 및 공무상 질병·부상 휴직은 산입합니다.</p></details></section>
+</div><div id="serviceAnswer" aria-live="polite"></div><div id="leaveForecast" hidden><h3>향후 3년 휴가 전망</h3><p>현재 산정 기준과 선택한 출근율로 계속 근무하는 경우입니다. 장기재직휴가는 구간이 바뀌는 해에 표시합니다.</p><ol id="forecastRows"></ol></div><details id="leaveTerms" hidden><summary>장기재직휴가 산정 기준</summary><p>구간당 1회 부여하며 1일 단위로 사용합니다. 휴직·정직·직위해제·강등에 따른 미근무 기간은 원칙적으로 제외합니다. 규정상 임신·육아 목적의 1년 이하 휴직, 법적 의무 수행 및 공무상 질병·부상 휴직은 산입합니다.</p></details></section>
 <section id="specialPanel" hidden><label>휴가 사유<select id="leaveReason"><option value="">사유를 선택하세요</option></select></label>
 <label hidden id="eventLabel"><span></span><input type="date" id="leaveEvent"></label>
 <label hidden id="secondLabel"><span></span><input type="date" id="leaveSecond"></label>
@@ -248,8 +267,36 @@ function resultCard(kind,title,value,...notes){
  }
  return box;
 }
+
+function annualDays(years){return Math.min(25,15+Math.floor((years-1)/2))}
+function renderForecast(h,periods){
+ const list=$('forecastRows');list.replaceChildren();
+ for(let offset=1;offset<=3;offset++){
+  const target=year+offset, tenure=target-h.getUTCFullYear(), earned=anniversary(h,tenure*12);
+  const row=document.createElement('li'), label=document.createElement('time'), body=document.createElement('div');
+  label.dateTime=String(target);label.textContent=target+'년';
+  const total=document.createElement('strong');
+  total.textContent=$('attendance').value==='normal'?'예상 연차 '+annualDays(tenure)+'일':'연차 · 개근한 달마다 1일';
+  body.append(total);
+  function note(text){const p=document.createElement('p');p.className='forecast-note';p.textContent=text;body.append(p)}
+  note(iso(earned)+' 입사 '+tenure+'주년 기준');
+  let months=0;
+  for(let m=1;m<=11;m++)if(anniversary(h,m).getUTCFullYear()===target)months++;
+  if(months)note('첫해 월별 연차 별도 · 해당 월 개근 시 최대 '+months+'일');
+  const events=[];
+  for(const {start,count,from,until} of periods){
+   if(from.getUTCFullYear()===target)events.push([from,'장기재직 '+start+'년 구간 '+count+'일 시작']);
+   if(until&&until.getUTCFullYear()===target)events.push([until,'장기재직 '+start+'년 구간 사용 종료']);
+  }
+  events.sort((a,b)=>a[0]-b[0]);
+  for(const [d,text] of events)note(iso(d)+' · '+text);
+  row.append(label,body);list.append(row);
+ }
+ $('leaveForecast').hidden=false;
+}
+
 function service(){
- const output=$('serviceAnswer'), monthly=$('monthLabel');monthly.hidden=true;output.replaceChildren();$('leaveTerms').hidden=true;
+ const output=$('serviceAnswer'), monthly=$('monthLabel');monthly.hidden=true;$('leaveForecast').hidden=true;$('forecastRows').replaceChildren();output.replaceChildren();$('leaveTerms').hidden=true;
  if(!hire.value||!hire.validity.valid){output.textContent='오늘까지의 입사일을 입력하세요.';return}
  const h=date(hire.value), years=yearsAt(h,today);
  const firstYearMonths=[];
@@ -258,16 +305,18 @@ function service(){
  const n=year-h.getUTCFullYear(), granted=anniversary(h,n*12);
  if(n>=1){
   const projected=granted>today?'발생 예정':'발생 기준';
-  if($('attendance').value==='normal')output.append(resultCard('annual','올해 입사기념일 연차',Math.min(25,15+Math.floor((n-1)/2))+'일',iso(granted)+' '+projected,'계속 재직 · 출근율 80% 이상 기준'));
+  if($('attendance').value==='normal')output.append(resultCard('annual','올해 입사기념일 연차',annualDays(n)+'일',iso(granted)+' '+projected,'계속 재직 · 출근율 80% 이상 기준'));
   else{monthly.hidden=false;const input=$('fullMonths');output.append(resultCard('annual','출근율 80% 미만 연차',input.value!==''&&input.validity.valid?input.value+'일':'개근한 달마다 1일',iso(granted)+' 직전 1년 기준'))}
  }
  const tiers=[[5,10,3,'2026-06-23'],[10,20,5,'2026-01-01'],[20,null,7,'2026-01-01']];
+ const periods=[];
  let shown=false;
  for(const [start,end,count,base] of tiers){
   const atBase=yearsAt(h,date(base));
   const extended=end && atBase>=end-2 && atBase<end;
   const from=new Date(Math.max(+anniversary(h,start*12),+date(base)));
   const until=extended?date('2028-09-22'):end?plus(anniversary(h,end*12),-1):null;
+  periods.push({start,count,from,until});
   if(from<=today&&(!until||today<=until)){shown=true;output.append(resultCard('tenure','장기재직휴가 · '+start+'년 구간',count+'일','사용기간 '+iso(from)+' ~ '+(until?iso(until):'재직 중')+(extended?' (도입 특례)':''),'산입 제외 기간과 사용 이력이 없는 경우'))}
  }
  if(!shown&&years<5)output.append(resultCard('tenure','장기재직휴가','현재 미대상',iso(anniversary(h,60))+'부터 5년 구간 3일 예상'));
@@ -275,6 +324,7 @@ function service(){
   const note=document.createElement('p');note.className='legacy-note';
   note.textContent='2020.7.6. 이전 입사자는 종전 규정 적용 대상입니다. 표시된 연차는 현행 산식의 참고값이므로 실제 일수는 인사담당자에게 확인하세요.';output.append(note);
  }
+ renderForecast(h,periods);
  $('leaveTerms').hidden=false;
 }
 const noWindow='규칙에 일률적인 사용 시작일·마감일이 명시되어 있지 않습니다. 사유 발생일과 근무표를 기준으로 승인 일정을 확인하세요.';
