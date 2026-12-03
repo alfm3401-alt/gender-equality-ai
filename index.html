@@ -62,6 +62,17 @@ body.studio{--accent:#a04330;--ink:#362e2b;--tint:#faf5ed;--paper:#fffcf6;--line
 #messages{min-height:0;overflow-anchor:none}
 #messages .msg{flex:0 0 auto;animation:none}
 @media(max-width:780px){.studio .chat{height:clamp(490px,81svh,730px)}}
+</style><style>
+@media(min-width:781px){
+  .studio main>.hero{grid-column:1;grid-row:1;align-self:stretch;display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .studio main>.chat-wrap{grid-column:2;grid-row:1}
+  .studio main>.chat-wrap{align-self:stretch;display:flex;flex-direction:column;margin-block:0}.studio main>.chat-wrap>.chat{flex-grow:1}
+  .studio main>.support{grid-column:2;grid-row:2}
+  .studio .hero .poster-band{position:relative;flex:1 0 170px;min-height:170px;height:auto;margin-bottom:22px}
+  .studio .hero .poster-band img{position:absolute;inset:0;object-position:center 47%}
+  .studio .hero .lead{margin:6px 0 12px}
+  .studio .hero .principle{margin-top:2px}
+}
 </style></head>
 <body class="studio">
   <div class="shell">
