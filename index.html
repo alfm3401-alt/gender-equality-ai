@@ -82,6 +82,11 @@ body.studio{--accent:#a04330;--ink:#362e2b;--tint:#faf5ed;--paper:#fffcf6;--line
 .studio .hero .poster-band{position:relative;aspect-ratio:452/190;height:auto;min-height:0;flex:none;border-radius:48px 12px 10px 10px}
 .studio .poster-scene{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:hidden}
 @media(max-width:780px){.studio .hero .poster-band{flex:none;max-width:500px}}
+</style><style>
+.committee-brief{grid-column:1;grid-row:2;min-width:0}
+.committee-brief h2{margin:0 0 6px;color:#88412f;font-size:1rem}
+.committee-brief p{margin:0;max-width:34em;color:#594d43;line-height:1.7;word-break:keep-all}
+@media(max-width:780px){.committee-brief{grid-column:auto;grid-row:auto;border-top:1px solid var(--line);padding-top:14px}}
 </style></head>
 <body class="studio">
   <div class="shell">
@@ -104,8 +109,8 @@ body.studio{--accent:#a04330;--ink:#362e2b;--tint:#faf5ed;--paper:#fffcf6;--line
         </div>
         </section><aside class="support"><h2>상담·문의</h2><div class="quick-actions" aria-label="상담 바로가기"><button onclick="quickContact()">고충상담원 확인</button><button onclick="quickUnion()">노동조합 문의 안내</button></div>
         <div class="notice"><span class="lock">🔒</span><span><b>개인정보를 입력하지 마세요</b>입력 내용은 서버로 전송하거나 저장하지 않으며, 브라우저를 닫으면 사라집니다. 이 화면은 정보 안내용으로 정식 신고 접수창구나 법률 자문을 대신하지 않습니다. 제도 신청·상담·신고 전 최신 공단 규정과 담당자 안내를 확인해 주세요.</span></div>
-      </aside></main>
-    <footer class="site-foot"><strong>최종 업데이트: 2026년 12월 3일</strong><span>콘텐츠 관리자: 주택관리공단 노동조합 충북지부장 유미르</span></footer>
+      </aside><section class="committee-brief" aria-labelledby="committeeBriefTitle"><h2 id="committeeBriefTitle">위원회가 하는 일</h2><p>조합원의 의견을 듣고, 일터에서 바뀌어야 할 문화와 제도를 개선 과제로 제안합니다.</p><button type="button" class="principle" aria-haspopup="dialog" aria-controls="infoModal" onclick="openModal('committee')">위원회 소개 보기</button></section></main>
+    <footer class="site-foot"><strong>최종 업데이트: 2026년 12월 4일</strong><span>콘텐츠 관리자: 주택관리공단 노동조합 충북지부장 유미르</span></footer>
   </div>
   <div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="closeModal(event)">
     <div class="modal-card" tabindex="-1">
