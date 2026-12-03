@@ -179,22 +179,48 @@
     const topicBox=document.getElementById('topics');Object.keys(menu).forEach((name,i)=>{const b=document.createElement('button');b.className='topic'+(i?'':' active');b.textContent=name;b.onclick=()=>showTopic(name);topicBox.appendChild(b)});showTopic(Object.keys(menu)[0]);
   </script>
 <style>
-#leaveDialog{box-sizing:border-box;border:0;border-radius:20px;padding:0;color:#193e35;width:min(580px,94vw);max-height:88vh;max-height:88dvh;box-shadow:0 18px 70px #14352f40}
-#leaveDialog::backdrop{background:#132e28aa}#leaveDialog header{position:sticky;top:0;background:white;padding:16px 20px;border-bottom:1px solid #d9e7df;display:flex;align-items:center;justify-content:space-between;z-index:1}#leaveDialog h2{font-size:1.25rem;margin:0}#leaveDialog section{padding:18px 20px}#leaveDialog section+section{border-top:1px solid #d9e7df}#leaveDialog h3{font-size:1.08rem;margin:0 0 10px}#leaveDialog label{display:block;margin:10px 0;font-weight:650}#leaveDialog input,#leaveDialog select{font:inherit;width:100%;min-width:0;box-sizing:border-box;background:white;color:#193e35;border:1px solid #a3bbb1;border-radius:9px;padding:9px;margin-top:4px}#leaveDialog output{display:block;white-space:pre-line;background:#eef6f1;padding:12px;border-radius:10px;line-height:1.65}#leaveDialog p{font-size:.9rem;line-height:1.55;margin:8px 0}#leaveDialog [hidden]{display:none}
-.quick-actions #openLeave{grid-column:1/-1;background:#e7f3ed;color:#125d48}
+#leaveDialog{--forest:#144f42;box-sizing:border-box;border:0;border-radius:22px;padding:0;color:#193e35;width:min(630px,94vw);max-height:90vh;max-height:90dvh;box-shadow:0 22px 75px #102d2866;background:#fff}
+#leaveDialog::backdrop{background:#142c28aa}
+#leaveDialog header{position:sticky;top:0;z-index:1;background:linear-gradient(112deg,#104f43,#18765e);color:white;display:flex;align-items:center;justify-content:space-between;padding:16px 22px}
+#leaveDialog h2{display:flex;align-items:center;gap:12px;font-size:1.35rem;margin:0;color:white}
+#leaveDialog h2::before{content:"";width:22px;height:20px;border:2px solid #c6ecd9;border-radius:5px;background:linear-gradient(to bottom,transparent 5px,#c6ecd9 5px 7px,transparent 7px)}
+#leaveDialog .modal-close{color:white;background:#ffffff24;border:1px solid #ffffff70}
+.leave-switch{display:flex;gap:4px;margin:16px 20px 0;padding:4px;background:#ecf2ef;border-radius:13px}
+.leave-switch button{flex:1;padding:10px 4px;border:0;border-radius:9px;background:transparent;color:#45625a;font:inherit;font-weight:700}
+.leave-switch button[aria-pressed=true]{background:var(--forest);color:white}
+#leaveDialog section{padding:8px 20px 22px}
+#leaveDialog label{display:block;margin:10px 0;font-weight:650;font-size:.94rem}
+#leaveDialog input,#leaveDialog select{font:inherit;width:100%;min-width:0;box-sizing:border-box;background:white;color:#193e35;border:1px solid #9bb5a9;border-radius:9px;padding:9px;margin-top:4px;min-height:44px}
+#leaveDialog :focus-visible{outline:3px solid #237ab2;outline-offset:2px}
+#leaveDialog p{font-size:.92rem;line-height:1.55;margin:8px 0}
+#leaveDialog .fields,#serviceAnswer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+#serviceAnswer,#specialAnswer{margin:8px 0;color:#465d53}
+#leaveDialog .leave-card{border-radius:14px;border:1px solid #b4d6c2;border-top:4px solid #22815f;background:#eff8f1;padding:14px;margin:4px 0;color:#124a38}
+#leaveDialog .tenure{background:#edf4fb;border-color:#bad1e6;border-top-color:#3278a8;color:#174e75}
+#leaveDialog .occasion{background:#fff5e7;border-color:#ecd0a1;border-top-color:#c3771e;color:#70440e}
+#leaveDialog .leave-card h3{font-size:.92rem;margin:0 0 6px;color:inherit}
+#leaveDialog .leave-card strong{display:block;font-size:1.85rem;line-height:1.25;letter-spacing:-.04em}
+#leaveDialog .leave-card p{margin:7px 0 0}
+#leaveDialog .legacy-note{grid-column:1/-1;border-left:3px solid #d49227;background:#fff7e7;color:#694b19;padding:8px 12px}
+#leaveDialog details{margin-top:12px;border-top:1px solid #d6e3db;padding-top:10px}
+#leaveDialog summary{cursor:pointer;font-weight:700;color:#37594c}
+#leaveDialog [hidden]{display:none}
+.quick-actions #openLeave{grid-column:1/-1;background:#145f4b;color:white;border-color:#145f4b;font-weight:750}
+@media(max-width:480px){#serviceAnswer{grid-template-columns:1fr}#leaveDialog section{padding-inline:15px}.leave-switch{margin-inline:15px}#leaveDialog .fields{grid-template-columns:1fr}#leaveDialog .fields label{margin:5px 0}}
 </style>
 <dialog id="leaveDialog" aria-labelledby="leaveHeading">
 <header><h2 id="leaveHeading">내 휴가 확인</h2><button type="button" class="modal-close" aria-label="휴가 창 닫기" id="closeLeave">×</button></header>
-<section><h3>연차 · 장기재직휴가</h3><p id="leaveToday"></p>
+<div class="leave-switch" role="group" aria-label="휴가 종류"><button type="button" id="showService" aria-controls="servicePanel" aria-pressed="true">연차 · 장기재직</button><button type="button" id="showSpecial" aria-controls="specialPanel" aria-pressed="false">특별휴가</button></div>
+<section id="servicePanel"><p id="leaveToday"></p><div class="fields">
 <label>입사일<input type="date" id="hireDate"></label>
 <label>직전 1년 출근율<select id="attendance"><option value="normal">80% 이상으로 가정</option><option value="low">80% 미만</option></select></label>
 <label hidden id="monthLabel">산정 대상 기간의 개근 월수<input id="fullMonths" type="number" step="1" min="0" max="12"></label>
-<output id="serviceAnswer" aria-live="polite"></output></section>
-<section><h3>특별휴가</h3><label>휴가 사유<select id="leaveReason"><option value="">사유를 선택하세요</option></select></label>
+</div><div id="serviceAnswer" aria-live="polite"></div><details id="leaveTerms" hidden><summary>장기재직휴가 산정 기준</summary><p>구간당 1회 부여하며 1일 단위로 사용합니다. 휴직·정직·직위해제·강등에 따른 미근무 기간은 원칙적으로 제외합니다. 규정상 임신·육아 목적의 1년 이하 휴직, 법적 의무 수행 및 공무상 질병·부상 휴직은 산입합니다.</p></details></section>
+<section id="specialPanel" hidden><label>휴가 사유<select id="leaveReason"><option value="">사유를 선택하세요</option></select></label>
 <label hidden id="eventLabel"><span></span><input type="date" id="leaveEvent"></label>
 <label hidden id="secondLabel"><span></span><input type="date" id="leaveSecond"></label>
-<output id="specialAnswer" aria-live="polite"></output>
-<p>취업규칙 제24·25·29·30조 및 부칙(2026.9.22. 개정). 휴가는 사전 허가가 원칙이며, 휴가지역에 따라 최소 왕복 소요일을 추가할 수 있습니다. 휴일은 원칙적으로 제외하되 연차 외 휴가가 1개월 이상 계속되면 포함합니다.</p></section></dialog>
+<div id="specialAnswer" aria-live="polite"></div><details><summary>특별휴가 공통 기준</summary>
+<p>취업규칙 제24·25·29·30조 및 부칙(2026.9.22. 개정). 휴가는 사전 허가가 원칙이며, 휴가지역에 따라 최소 왕복 소요일을 추가할 수 있습니다. 휴일은 원칙적으로 제외하되 연차 외 휴가가 1개월 이상 계속되면 포함합니다.</p></details></section></dialog>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
@@ -209,21 +235,32 @@ const today=date(new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'nu
 const year=today.getUTCFullYear();
 hire.max=iso(today);$('leaveToday').textContent=iso(today)+' 기준 · 입사일 기준 예상 발생분입니다. 사용·이월 내역과 공단 인사기록은 반영하지 않습니다.';
 function yearsAt(d,ref){let y=ref.getUTCFullYear()-d.getUTCFullYear();return y-Number(anniversary(d,y*12)>ref)}
+function selectPanel(isSpecial){
+ $('servicePanel').hidden=isSpecial;$('specialPanel').hidden=!isSpecial;
+ $('showService').setAttribute('aria-pressed',String(!isSpecial));$('showSpecial').setAttribute('aria-pressed',String(isSpecial));
+ dialog.scrollTop=0;
+}
+$('showService').onclick=()=>selectPanel(false);$('showSpecial').onclick=()=>selectPanel(true);
+function resultCard(kind,title,value,...notes){
+ const box=document.createElement('article');box.className='leave-card '+kind;
+ for(const [tag,text] of [['h3',title],['strong',value],...notes.map(t=>['p',t])]){
+   const el=document.createElement(tag);el.textContent=text;box.append(el);
+ }
+ return box;
+}
 function service(){
- const output=$('serviceAnswer'), monthly=$('monthLabel');monthly.hidden=true;
+ const output=$('serviceAnswer'), monthly=$('monthLabel');monthly.hidden=true;output.replaceChildren();$('leaveTerms').hidden=true;
  if(!hire.value||!hire.validity.valid){output.textContent='오늘까지의 입사일을 입력하세요.';return}
- const h=date(hire.value), years=yearsAt(h,today), lines=[];
+ const h=date(hire.value), years=yearsAt(h,today);
  const firstYearMonths=[];
  for(let m=1;m<=11;m++){const earned=anniversary(h,m);if(earned.getUTCFullYear()===year && earned<=today)firstYearMonths.push(earned)}
- if(firstYearMonths.length||years===0)lines.push('첫해 월별 연차 · 올해 오늘까지 최대 '+firstYearMonths.length+'일 (해당 월을 모두 개근한 경우)');
+ if(firstYearMonths.length||years===0)output.append(resultCard('annual','첫해 월별 연차','최대 '+firstYearMonths.length+'일','올해 오늘까지 해당 월을 모두 개근한 경우'));
  const n=year-h.getUTCFullYear(), granted=anniversary(h,n*12);
  if(n>=1){
   const projected=granted>today?'발생 예정':'발생 기준';
-  if($('attendance').value==='normal')lines.push('올해 입사기념일 연차 · '+Math.min(25,15+Math.floor((n-1)/2))+'일 ('+iso(granted)+' '+projected+', 계속 재직 및 출근율 80% 이상 기준)');
-  else{monthly.hidden=false;const input=$('fullMonths');lines.push('출근율 80% 미만 · '+(input.value!==''&&input.validity.valid?input.value+'일':'개근한 달마다 1일')+' ('+iso(granted)+' 직전 1년 기준)')}
+  if($('attendance').value==='normal')output.append(resultCard('annual','올해 입사기념일 연차',Math.min(25,15+Math.floor((n-1)/2))+'일',iso(granted)+' '+projected,'계속 재직 · 출근율 80% 이상 기준'));
+  else{monthly.hidden=false;const input=$('fullMonths');output.append(resultCard('annual','출근율 80% 미만 연차',input.value!==''&&input.validity.valid?input.value+'일':'개근한 달마다 1일',iso(granted)+' 직전 1년 기준'))}
  }
- if(h<date('2020-07-06'))lines.push('2020.7.6. 이전 입사자는 부칙상 종전 규정 적용 대상입니다. 위 연차 수치는 현행 산식의 참고값이며 실제 부여분은 인사담당자에게 확인하세요.');
- lines.push('장기재직휴가 · 재직기간 산입 제외와 사용 이력이 없다고 가정합니다.');
  const tiers=[[5,10,3,'2026-06-23'],[10,20,5,'2026-01-01'],[20,null,7,'2026-01-01']];
  let shown=false;
  for(const [start,end,count,base] of tiers){
@@ -231,11 +268,14 @@ function service(){
   const extended=end && atBase>=end-2 && atBase<end;
   const from=new Date(Math.max(+anniversary(h,start*12),+date(base)));
   const until=extended?date('2028-09-22'):end?plus(anniversary(h,end*12),-1):null;
-  if(from<=today&&(!until||today<=until)){shown=true;lines.push(start+'년 구간 '+count+'일 · '+iso(from)+' ~ '+(until?iso(until):'재직 중')+(extended?' (도입 특례)':''))}
+  if(from<=today&&(!until||today<=until)){shown=true;output.append(resultCard('tenure','장기재직휴가 · '+start+'년 구간',count+'일','사용기간 '+iso(from)+' ~ '+(until?iso(until):'재직 중')+(extended?' (도입 특례)':''),'산입 제외 기간과 사용 이력이 없는 경우'))}
  }
- if(!shown&&years<5)lines.push('현재 미대상 · '+iso(anniversary(h,60))+'부터 5년 구간 3일 예상');
- lines.push('구간당 1회 부여, 1일 단위 사용. 휴직·정직·직위해제·강등에 따른 미근무 기간은 원칙적으로 제외합니다. 규정상 임신·육아 목적의 1년 이하 휴직, 법적 의무 수행 및 공무상 질병·부상 휴직은 산입합니다.');
- output.textContent=lines.join('\n\n');
+ if(!shown&&years<5)output.append(resultCard('tenure','장기재직휴가','현재 미대상',iso(anniversary(h,60))+'부터 5년 구간 3일 예상'));
+ if(h<date('2020-07-06')){
+  const note=document.createElement('p');note.className='legacy-note';
+  note.textContent='2020.7.6. 이전 입사자는 종전 규정 적용 대상입니다. 표시된 연차는 현행 산식의 참고값이므로 실제 일수는 인사담당자에게 확인하세요.';output.append(note);
+ }
+ $('leaveTerms').hidden=false;
 }
 const noWindow='규칙에 일률적인 사용 시작일·마감일이 명시되어 있지 않습니다. 사유 발생일과 근무표를 기준으로 승인 일정을 확인하세요.';
 const groups={
@@ -273,9 +313,9 @@ function special(){
  }
  if((mode==='partner'||mode==='partnerLoss')&&((e||d)&&iso(e||d)<'2026-09-18'))lines.push('2026.9.18. 이전 사례는 개정 적용 여부를 담당부서에 확인하세요.');
  if(['fertility','retrieval','sperm'].includes(mode)&&d&&iso(d)<'2026-11-27')lines.push('2026.11.27. 전 시술은 종전 기준 확인이 필요합니다.');
- $('specialAnswer').textContent=lines.join('\n\n')
+ if(row)$('specialAnswer').replaceChildren(resultCard('occasion',name,...lines));else $('specialAnswer').textContent=lines[0];
 }
-$('openLeave').onclick=()=>{service();special();dialog.showModal()};
+$('openLeave').onclick=()=>{selectPanel(false);dialog.querySelectorAll('details').forEach(item=>item.open=false);service();special();dialog.showModal()};
 $('closeLeave').onclick=()=>dialog.close();
 dialog.addEventListener('close',()=>{for(const field of [hire,event,second,$('fullMonths'),reason])field.value='';$('attendance').selectedIndex=0;service();special()});
 reason.onchange=()=>{event.value='';second.value='';special()};
