@@ -109,7 +109,7 @@ body.studio{--accent:#a04330;--ink:#362e2b;--tint:#faf5ed;--paper:#fffcf6;--line
         </div>
         </section><aside class="support"><h2>상담·문의</h2><div class="quick-actions" aria-label="상담 바로가기"><button onclick="quickContact()">고충상담원 확인</button><button onclick="quickUnion()">노동조합 문의 안내</button></div>
         <div class="notice"><span class="lock">🔒</span><span><b>개인정보를 입력하지 마세요</b>입력 내용은 서버로 전송하거나 저장하지 않으며, 브라우저를 닫으면 사라집니다. 이 화면은 정보 안내용으로 정식 신고 접수창구나 법률 자문을 대신하지 않습니다. 제도 신청·상담·신고 전 최신 공단 규정과 담당자 안내를 확인해 주세요.</span></div>
-      </aside><section class="committee-brief" aria-labelledby="committeeBriefTitle"><h2 id="committeeBriefTitle">위원회가 하는 일</h2><p>조합원의 의견을 듣고, 일터에서 바뀌어야 할 문화와 제도를 개선 과제로 제안합니다.</p><button type="button" class="principle" aria-haspopup="dialog" aria-controls="infoModal" onclick="openModal('committee')">위원회 소개 보기</button></section></main>
+      </aside><section class="committee-brief" aria-labelledby="committeeBriefTitle"><h2 id="committeeBriefTitle">위원회가 하는 일</h2><p>조합원의 의견을 듣고, 일터에서 바뀌어야 할 문화와 제도를 개선 과제로 제안합니다.</p><button type="button" class="principle" aria-haspopup="dialog" aria-controls="infoModal" onclick="openModal('committee')">위원회 소개 보기</button><div class="member-links"><button type="button" data-member-tool="prep" aria-haspopup="dialog">내가 상담 전에 챙길 내용</button><button type="button" data-member-tool="compare" aria-haspopup="dialog">제도 비교하기</button></div></section></main>
     <footer class="site-foot"><strong>최종 업데이트: 2026년 12월 4일</strong><span>콘텐츠 관리자: 주택관리공단 노동조합 충북지부장 유미르</span></footer>
   </div>
   <div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="closeModal(event)">
@@ -470,6 +470,61 @@ dialog.addEventListener('close',()=>{for(const field of [hire,event,second,$('fu
 reason.onchange=()=>{event.value='';second.value='';special()};
 for(const field of [hire,$('attendance'),$('fullMonths')])field.oninput=service;
 event.oninput=second.oninput=special;
+})();
+</script>
+<style>
+#memberTools{width:min(650px,94vw);max-height:88dvh;box-sizing:border-box;padding:0;border:0;border-radius:18px;background:#fffaf3;color:#3e302a;box-shadow:0 20px 65px #37211940}
+#memberTools::backdrop{background:#30261f99}#memberTools header{position:sticky;top:0;z-index:1;background:#773d2e;color:white;display:flex;justify-content:space-between;align-items:center;padding:15px 19px}
+#memberTools h2{font:700 1.2rem/1.4 system-ui,sans-serif;margin:0}#memberTools .tool-body{padding:16px 19px}#memberTools label,#memberTools select{display:block}#memberTools select{margin:6px 0 14px;width:100%;padding:11px;background:white;border:1px solid #cbb6a6;border-radius:8px;font:inherit;color:inherit}
+#memberTools .check-row{display:flex;align-items:flex-start;gap:10px;background:white;border-bottom:1px solid #e5d9cb;padding:11px 10px;line-height:1.55;cursor:pointer}#memberTools input{accent-color:#88432f;width:18px;height:18px;flex:none;margin-top:4px}
+#memberTools p{line-height:1.55;font-size:.92rem}#memberTools button.tool-go,.member-links button{font:inherit;font-weight:650;border:1px solid #c9ac97;background:#fffaf4;color:#743d29;border-radius:9px;padding:9px 12px;cursor:pointer}.member-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#memberTools table{border-collapse:collapse;width:100%;table-layout:fixed;background:#fff}#memberTools th,#memberTools td{border:1px solid #dbcbbd;padding:10px;text-align:left;vertical-align:top;overflow-wrap:anywhere;line-height:1.5}
+#memberTools thead{background:#efe3d7}#memberTools th:first-child{width:18%}#memberTools a{text-decoration:underline;color:#743d29}#memberTools [hidden]{display:none}
+@media(max-width:480px){#memberTools .tool-body{padding:13px}#memberTools td,#memberTools th{font-size:14px;padding:7px 5px}.member-links button{font-size:14px}}
+</style>
+<dialog id="memberTools" aria-labelledby="toolsHeading"><header><h2 id="toolsHeading"></h2><button class="modal-close" type="button" aria-label="닫기" id="toolsClose">×</button></header><div class="tool-body">
+<section id="prepPanel"><label>상담하고 싶은 상황<select id="prepKind"></select></label><p>해당하는 항목만 체크하세요. 이름이나 사건 내용을 입력할 필요는 없습니다. 창을 닫으면 체크가 해제됩니다.</p><div id="prepList"></div><p id="prepCount" aria-live="polite"></p><button type="button" class="tool-go" id="prepContact"></button></section>
+<section id="comparePanel"><label>비교할 제도<select id="compareKind"><option>가족돌봄휴가 · 가족돌봄휴직</option><option>육아휴직 · 육아기 근로시간 단축</option></select></label><table id="compareTable" aria-label="제도별 비교"></table><p id="compareSource"></p></section></div></dialog>
+<script>
+(()=>{
+const el=id=>document.getElementById(id), dialog=el('memberTools');
+const prep=[
+ ['퇴근 후 업무 지시',['지시를 받은 날짜와 시간, 당시 근무시간을 정리했나요?','지시 내용과 업무의 긴급성, 반복 횟수를 확인했나요?','문자·메신저에 남은 지시 원본을 보관했나요?','연락 시간 조정 등 원하는 변화를 생각해 보았나요?']],
+ ['회식 참석 강요',['회식 일시와 참석을 요청한 상황을 정리했나요?','거절했을 때 들은 말이나 실제 불이익을 구분해 적어 두었나요?','관련 공지나 메시지의 원본을 보관했나요?','자율 참석 등 원하는 해결 방향을 정했나요?']],
+ ['성희롱·성폭력',['기억나는 범위에서 일시·장소·말이나 행동을 정리했나요?','메시지·이메일 등 이미 가진 자료를 원본으로 보관했나요?','목격자가 있다면 직접 본 내용과 전해 들은 내용을 구분했나요?','접촉 제한 등 필요한 보호조치와 상담 시 궁금한 점을 생각해 보았나요?']],
+ ['직장 내 괴롭힘',['어떤 업무 상황에서 어떤 일이 있었는지 정리했나요?','반복된 횟수와 업무·생활에 미친 영향을 살펴봤나요?','업무 지시나 메시지 원본을 보관했나요?','업무 조정 등 요청하고 싶은 도움을 정리했나요?']],
+ ['휴가·돌봄 제도 신청',['돌봄 대상과 필요한 기간을 확인했나요?','희망 시작일과 종료일을 정했나요?','올해 사용한 휴가나 이전 휴직 기간을 확인했나요?','신청서·증빙·제출 시기를 담당부서에 물어볼 준비가 되었나요?']]
+];
+const comparisons=[
+ {names:['가족돌봄휴가','가족돌봄휴직'],rows:[
+ ['대상','가족의 질병·사고·노령 또는 자녀 양육 등으로 돌봄이 필요한 경우. 공단 규정에는 학교 행사 등도 포함됩니다.','질병·사고·노령으로 가족을 돌보기 위해 일정 기간 일을 쉬어야 하는 경우입니다.'],
+ ['기간','통상 연 10일 이내, 하루 단위. 사용일은 가족돌봄휴직의 연 90일 한도에 포함됩니다.','연간 최장 90일. 나누어 쓸 때는 한 번에 30일 이상입니다.'],
+ ['급여','공단은 원칙적으로 무급이며, 규정상 자녀 돌봄은 연 2일, 자녀 2명 이상·장애인 자녀·한부모 등은 3일까지 유급입니다. 사유별 자녀 요건을 확인하세요.','법률상 유급 의무가 없습니다. 공단의 별도 보수 지급 기준은 담당부서에서 확인하세요.'],
+ ['신청 준비','돌봄 대상·사유·사용할 날짜를 정하고 해당 사유의 증빙과 승인 절차를 확인하세요.','돌봄 대상, 필요한 이유, 휴직 시작·종료 예정일과 이미 사용한 가족돌봄휴가 일수를 확인하세요.']],article:'제22조의2',rule:'취업규칙 제25조 제9·10호'},
+ {names:['육아휴직','육아기 근로시간 단축'],rows:[
+ ['대상','임신 중 모성 보호 또는 만 8세 이하나 초등학교 2학년 이하 자녀 양육을 위해 휴직합니다.','만 12세 이하 또는 초등학교 6학년 이하 자녀를 양육하면서 근무시간을 줄입니다.'],
+ ['기간','법정 기본 1년 이내. 부모 각각 3개월 이상 사용 등 법정 요건 충족 시 최대 6개월을 추가할 수 있습니다. 공단의 실제 허용 기간은 인사규정도 확인하세요.','기본 1년 이내. 최초 1년의 미사용 육아휴직 기간의 두 배를 더할 수 있습니다. 단축 후 주 15~35시간 근무합니다.'],
+ ['급여','고용보험 육아휴직급여는 가입기간 등 수급 요건을 확인해 별도로 신청합니다.','줄어든 시간에 대한 고용보험 단축급여 수급 요건과 근무시간 변경 후 임금을 함께 확인하세요.'],
+ ['신청 준비','자녀별 휴직 이력, 희망 기간, 추가 기간 대상 여부를 확인하고 인사 담당자에게 신청하세요.','희망 근무 요일과 출퇴근 시각, 단축 기간, 기존 휴직 사용 이력을 정리해 협의하세요.']],article:'제19조',rule:'취업규칙 제12조의6 · 남녀고용평등법 제19조의2'}
+];
+prep.forEach(([name],i)=>el('prepKind').add(new Option(name,i)));
+const checked=new Set();
+function renderPrep(){
+ const idx=el('prepKind').selectedIndex, list=el('prepList');list.replaceChildren();
+ const count=()=>el('prepCount').textContent='준비한 항목 '+list.querySelectorAll(':checked').length+' / '+prep[idx][1].length;
+ prep[idx][1].forEach((text,i)=>{const label=document.createElement('label'),input=document.createElement('input'),key=idx+'-'+i;label.className='check-row';input.type='checkbox';input.checked=checked.has(key);input.onchange=()=>{if(input.checked)checked.add(key);else checked.delete(key);count()};label.append(input,document.createTextNode(text));list.append(label)});count();
+ el('prepContact').textContent=idx===2?'충북지사 고충상담원 확인':'노동조합 문의 안내';
+}
+function renderCompare(){
+ const data=comparisons[el('compareKind').selectedIndex],table=el('compareTable');table.replaceChildren();
+ const head=table.createTHead().insertRow();for(const text of ['항목',...data.names]){const cell=document.createElement('th');cell.scope='col';cell.textContent=text;head.append(cell)}
+ const body=table.createTBody();for(const [title,...values] of data.rows){const r=body.insertRow(),label=document.createElement('th');label.scope='row';label.textContent=title;r.append(label);for(const value of values)r.insertCell().textContent=value}
+ const source=el('compareSource'),link=document.createElement('a');link.textContent='남녀고용평등법 '+data.article;link.href='https://www.law.go.kr/법령/남녀고용평등과일ㆍ가정양립지원에관한법률/'+data.article;link.target='_blank';link.rel='noopener';source.replaceChildren(document.createTextNode('근거 · '+data.rule+' (공단 규정 2026.9.22. 개정) · '),link);
+}
+for(const button of document.querySelectorAll('[data-member-tool]'))button.onclick=()=>{const isPrep=button.dataset.memberTool==='prep';el('toolsHeading').textContent=button.textContent;el('prepPanel').hidden=!isPrep;el('comparePanel').hidden=isPrep;el('prepKind').selectedIndex=el('compareKind').selectedIndex=0;checked.clear();if(isPrep)renderPrep();else renderCompare();dialog.showModal()};
+el('toolsClose').onclick=()=>dialog.close();el('prepKind').onchange=renderPrep;el('compareKind').onchange=renderCompare;
+el('prepContact').onclick=()=>{const contact=el('prepKind').selectedIndex===2;dialog.close();if(contact)quickContact();else quickUnion()};
+dialog.addEventListener('close',()=>{checked.clear();el('prepList').replaceChildren()});
 })();
 </script>
 </body>
