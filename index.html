@@ -73,6 +73,10 @@ body.studio{--accent:#a04330;--ink:#362e2b;--tint:#faf5ed;--paper:#fffcf6;--line
   .studio .hero .lead{margin:6px 0 12px}
   .studio .hero .principle{margin-top:2px}
 }
+</style><style>
+.reply-guide{margin-top:12px;border-top:1px solid #dfd3c5;padding-top:4px}.reply-guide summary{cursor:pointer;padding:9px 0;color:#72442f;font-weight:700}.reply-guide div{padding:6px 10px;margin:2px 0;background:#fff7e9;border-radius:8px;white-space:pre-line}
+.reply-action{display:block;margin-top:12px;border:1px solid #bfa390;background:#fffaf4;color:#743e2b;border-radius:9px;padding:10px 14px;font-weight:700}
+#leaveDialog .annual strong+p{font-weight:700;font-size:.87rem;color:#eef8e9}
 </style></head>
 <body class="studio">
   <div class="shell">
@@ -176,6 +180,28 @@ body.studio{--accent:#a04330;--ink:#362e2b;--tint:#faf5ed;--paper:#fffcf6;--line
       list.append(item);
       return item;
     }
+    function appendGuide(item,topic){
+      const [heading,...body]=detailGuide[topic].split('\n');
+      const titles={'양성평등위원회':'위원회에 의견을 제안할 때','일·가정 양립 및 조직문화':'상담 전 확인할 내용'};
+      const details=document.createElement('details'), summary=document.createElement('summary'), content=document.createElement('div');
+      details.className='reply-guide';
+      summary.textContent=titles[topic]||heading.replace(/^\[|\]$/g,'');
+      content.textContent=body.join('\n').trim();
+      details.append(summary,content);item.append(details);
+    }
+    function appendReplyAction(item,topic,question){
+      const regulation=topic==='관련 법령·공단 규정';
+      let label,open;
+      if(topic==='성희롱·성폭력 예방 및 대응'||(regulation&&question.includes('성희롱'))){
+        label='충북지사 고충상담원 확인';open=quickContact;
+      }else if(/휴가|일·가정 양립 제도/.test(question)||(regulation&&/임신·출산|가족돌봄/.test(question))){
+        label='휴가 일수 계산기';open=()=>document.getElementById('openLeave').click();
+      }else if(topic==='직장 내 괴롭힘 및 고충상담'||question.includes('개선 의견')||(regulation&&question.includes('괴롭힘'))){
+        label='노동조합 문의 안내';open=quickUnion;
+      }
+      if(!open)return;
+      const button=document.createElement('button');button.type='button';button.className='reply-action';button.textContent=label;button.onclick=open;item.append(button);
+    }
     function showReply(item){
       const list=item.parentElement;
       const top=list.getBoundingClientRect().top;
@@ -204,7 +230,8 @@ body.studio{--accent:#a04330;--ink:#362e2b;--tint:#faf5ed;--paper:#fffcf6;--line
     function answer(text,topicHint=''){let found=null,topic=topicHint;const specialReply=specialAnswers[text]||'';if(topicHint&&menu[topicHint])found=menu[topicHint].find(x=>x[0]===text)||null;if(!found&&!specialReply){outer:for(const [name,items] of Object.entries(menu)){for(const x of items){if(x[0]===text||text.includes(x[0].replace(/[?·]/g,''))){found=x;topic=name;break outer}}}}if(!found&&!specialReply){const normalized=text.replace(/\s+/g,' ').toLowerCase();const link=keywordLinks.find(([words])=>words.some(word=>normalized.includes(word.toLowerCase())));if(link){topic=link[1];found=menu[topic].find(x=>x[0]===link[2])||null;showTopic(topic)}}let reply=specialReply||(found?found[1]:'입력한 내용에 맞는 고정답변을 찾지 못했습니다. 이름·연락처 등 개인정보는 입력하지 말고, 위의 분야와 질문 메뉴에서 가장 가까운 항목을 선택해 주세요. 이 도구는 안내용이며 정식 신고 접수나 법률 자문을 대신하지 않습니다.');const item=add(reply,'bot'+(topic==='관련 법령·공단 규정'?' long':''),found?found[2]:'');
       if(found){
         const changed=lastDetailGuideTopic!==topic;lastDetailGuideTopic=topic;
-        if(changed&&detailGuide[topic])add(detailGuide[topic],'bot guide');
+        appendReplyAction(item,topic,found[0]);
+        if(changed&&detailGuide[topic])appendGuide(item,topic);
       }
       showReply(item);
     }    function ask(text,topicHint=''){add(text,'user');answer(text,topicHint)}
@@ -352,12 +379,12 @@ function service(){
  const h=date(hire.value), years=yearsAt(h,today);
  const firstYearMonths=[];
  for(let m=1;m<=11;m++){const earned=anniversary(h,m);if(earned.getUTCFullYear()===year && earned<=today)firstYearMonths.push(earned)}
- if(firstYearMonths.length||years===0)output.append(resultCard('annual','첫해 월별 연차','최대 '+firstYearMonths.length+'일','올해 오늘까지 해당 월을 모두 개근한 경우'));
+ if(firstYearMonths.length||years===0)output.append(resultCard('annual','첫해 발생 예상 연차','최대 '+firstYearMonths.length+'일','사용한 연차 차감 전','올해 오늘까지 해당 월을 모두 개근한 경우'));
  const n=year-h.getUTCFullYear(), granted=anniversary(h,n*12);
  if(n>=1){
   const projected=granted>today?'발생 예정':'발생 기준';
-  if($('attendance').value==='normal')output.append(resultCard('annual','올해 입사기념일 연차',annualDays(n)+'일',iso(granted)+' '+projected,'계속 재직 · 출근율 80% 이상 기준'));
-  else{monthly.hidden=false;const input=$('fullMonths');output.append(resultCard('annual','출근율 80% 미만 연차',input.value!==''&&input.validity.valid?input.value+'일':'개근한 달마다 1일',iso(granted)+' 직전 1년 기준'))}
+  if($('attendance').value==='normal')output.append(resultCard('annual','올해 발생 예상 연차',annualDays(n)+'일','사용한 연차 차감 전',iso(granted)+' '+projected,'계속 재직 · 출근율 80% 이상 기준'));
+  else{monthly.hidden=false;const input=$('fullMonths');output.append(resultCard('annual','올해 발생 예상 연차 · 출근율 80% 미만',input.value!==''&&input.validity.valid?input.value+'일':'개근한 달마다 1일','사용한 연차 차감 전',iso(granted)+' 직전 1년 기준'))}
  }
  const tiers=[[5,10,3,'2026-06-23'],[10,20,5,'2026-01-01'],[20,null,7,'2026-01-01']];
  const periods=[];
