@@ -95,6 +95,11 @@ body.studio{--accent:#a04330;--ink:#362e2b;--tint:#faf5ed;--paper:#fffcf6;--line
 .studio main>.left-tools{grid-column:1;grid-row:2;align-self:start;display:grid;gap:8px;margin:0}
 .studio .left-tools button{text-align:left;padding:13px 16px;width:100%}
 @media(max-width:780px){.studio main>.left-tools{grid-column:auto;grid-row:auto;border-top:1px solid var(--line);padding-top:12px}}
+</style><style>
+.studio .shell{background:linear-gradient(150deg,#e9dfd1 0%,#f2eae0 60%,#eae0d4 100%)}
+.studio .shell main{width:min(1150px,calc(100% - 40px));margin:18px auto 24px;padding:clamp(18px,2.3vw,32px);background:#fffdf8;border:1px solid #d1c1ad;border-radius:20px;box-shadow:0 8px 28px rgba(91,59,33,.09)}
+.studio .shell nav,.studio .site-foot{border-color:#cdbda9}
+@media(max-width:780px){.studio .shell main{width:calc(100% - 16px);margin:10px auto 16px;padding:15px 10px;border-radius:14px;box-shadow:0 3px 12px rgba(91,59,33,.07)}}
 </style></head>
 <body class="studio">
   <div class="shell">
