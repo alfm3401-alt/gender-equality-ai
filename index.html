@@ -105,6 +105,7 @@ body.studio{--accent:#a04330;--ink:#362e2b;--tint:#faf5ed;--paper:#fffcf6;--line
   <div class="shell">
     <nav>
       <a class="brand" href="#"><span class="mark"><img src="union-symbol.png" alt="주택관리공단 노동조합 심볼"></span><span>주택관리공단 노동조합<br>양성평등위원회 충북지부</span></a>
+      <div class="theme-picker" role="group" aria-label="화면 테마 선택"><button type="button" data-appearance="studio" aria-pressed="true">테라코타</button><button type="button" data-appearance="classic" aria-pressed="false">기존 그린</button></div>
       <div class="navlinks" aria-label="주요 안내"><button type="button" onclick="openModal('committee')">위원회 소개</button><button type="button" onclick="openModal('consulting')">상담 안내</button><button type="button" onclick="openModal('rights')">권리 자료</button></div>
       <span><a class="gpt-link" href="https://chatgpt.com/g/g-6a7a6e0ad58481919551eaed63379e86-yangseongpyeongdeung-aiege-muleoboseyo" target="_blank" rel="noopener">기존 GPT ↗</a><button class="nav-cta" onclick="focusChat()">온라인 안내 시작</button></span>
     </nav>
@@ -540,6 +541,35 @@ el('prepContact').onclick=()=>{const contact=el('prepKind').selectedIndex===2;di
 dialog.addEventListener('close',()=>{checked.clear();el('prepList').replaceChildren()});
 })();
 </script>
-</body>
+<style>
+.theme-picker{display:inline-flex;align-items:center;gap:2px;background:#ffffffb8;border:1px solid #cabcab;border-radius:24px;padding:3px}
+.theme-picker button{display:inline-flex;align-items:center;gap:5px;padding:7px 9px;white-space:nowrap;font:650 12px/1.35 system-ui,sans-serif;border:0;border-radius:20px;background:transparent;color:#59483d}
+.theme-picker button:before{content:"";width:8px;height:8px;border-radius:50%;background:#a54b34}.theme-picker button:last-child:before{background:#15765a}
+.theme-picker button[aria-pressed=true]{background:#f1e5d8;box-shadow:inset 0 0 0 1px #c5a68b}
+body.classic{--accent:#087353;--ink:#193d34;--line:#cedfd6;--paper:#fbfcf8;--tint:#edf6f1}
+.classic .theme-picker{border-color:#c5d9cf}.classic .theme-picker button[aria-pressed=true]{background:#e1f1e5;box-shadow:inset 0 0 0 1px #9abbac}
+.classic .shell{background:radial-gradient(ellipse at 2% 10%,#e7f5d4,transparent 29%),radial-gradient(ellipse at 95% 4%,#d3eee7,transparent 36%),#fbfcf8}
+.classic .shell nav{border:0}.classic .shell .nav-cta{background:#087bb3;border-radius:24px}
+.classic .shell main{border:0;box-shadow:none;background:transparent}
+.classic .shell main>.hero{justify-content:center;border:0}.studio.classic .hero .poster-band{display:none}.classic .hero .eyebrow{color:#405e28;background:#eef7df;border:1px solid #d2e6bb;padding:6px 12px;border-radius:20px}
+.classic .hero h1{font-size:clamp(46px,5vw,75px);margin:20px 0}.classic .hero h1 span,.classic .who b,.classic .gpt-link,.classic .principle{color:#08694e}.classic .hero .lead{color:#49655a}
+.classic .chat-wrap{position:relative;isolation:isolate}.classic .chat-wrap::before{content:"";position:absolute;inset:-15px -10px;z-index:-1;border-radius:44% 52% 45% 40%;background:#d7eee4;transform:rotate(3deg)}
+.classic .chat{border:1px solid #dbeae2;border-radius:26px;box-shadow:0 16px 45px #115e4615}.classic .chat-head{background:#fbfefc}.classic .messages{background:#fff}.classic .msg.bot{background:#eef5f1;border-color:#e7f0eb}
+.classic .shell .chip,.classic .left-tools button,.classic .quick-actions button,.classic .help-actions #openLeave,.classic .reply-action{background:#f6fbf8;color:#1b604b;border-color:#bed6ca}.classic .reply-guide summary{color:#176149}
+.classic #leaveDialog,.classic #memberTools{background:#f7fbf8;color:#23483a}.classic #leaveDialog header,.classic #memberTools header,.classic #leaveDialog .annual{background:#145744}.classic #leaveDialog .tenure{background:#254e6a}.classic .leave-switch{background:#e5eee7}.classic .leave-switch button[aria-pressed=true]{background:#195f4c}.classic #memberTools thead{background:#e5efe8}
+@media(max-width:780px){.studio .shell nav{row-gap:7px}.theme-picker button{padding:6px 7px}.classic .hero h1{font-size:38px}.classic .hero h1 br{display:inline}.classic .hero h1 .brush:before{content:""}.classic .chat-wrap::before{inset:-5px}.classic .shell main{padding-top:16px}}
+@media(max-width:540px){.studio .shell nav{display:grid;grid-template-columns:minmax(0,1fr) auto}.studio .shell nav>.brand{grid-column:1}.theme-picker{grid-column:2}.studio .shell nav>.navlinks{grid-column:1;grid-row:2;justify-content:flex-start;gap:9px;border:0}.studio .shell nav>span:last-child{grid-column:2;grid-row:2;justify-self:end}}
+</style><script>
+(()=>{
+ const buttons=document.querySelectorAll('.theme-picker button');
+ function apply(theme){
+   document.body.classList.toggle('classic',theme==='classic');
+   for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.appearance===theme));
+ }
+ let theme='studio';try{if(localStorage.getItem('committee-appearance')==='classic')theme='classic'}catch{}
+ apply(theme);
+ for(const button of buttons)button.onclick=()=>{const selected=button.dataset.appearance;apply(selected);try{localStorage.setItem('committee-appearance',selected)}catch{}};
+})();
+</script></body>
 </html>
 
