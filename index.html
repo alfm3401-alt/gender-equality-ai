@@ -8,7 +8,6 @@
   <title>주택관리공단 노동조합 양성평등위원회 충북지부 | 온라인 안내</title>
   <meta name="description" content="직장 내 성차별, 성희롱, 돌봄과 모성보호에 관한 주택관리공단 노동조합 양성평등위원회 충북지부 온라인 안내" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Pretendard:wght@400;500;600;700;800&display=swap');
     :root{--ink:#17332f;--muted:#5f716c;--green:#087353;--green2:#8ac832;--blue:#087dbb;--orange:#ff6b2d;--mint:#e3f4ed;--lime:#dff2ad;--paper:#fbfcf8;--line:#dce5df;--white:#fff;--shadow:0 24px 70px rgba(14,71,60,.14)}
     *{box-sizing:border-box}html{scroll-behavior:smooth;overflow-x:hidden}body{margin:0;color:var(--ink);font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;background:var(--paper);overflow-x:hidden}
     button,input{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
@@ -48,19 +47,24 @@
     </nav>
     <main>
       <section class="hero">
-        <span class="eyebrow"><i></i> 조합원을 위한 24시간 권리 안내</span>
-        <h1>함께 만드는<br><span class="brush">행복한 일터</span></h1>
-        <p class="lead">직장 내 성차별, 성희롱, 임신·출산·돌봄 문제에 관한 정보를 확인하세요. <strong>주택관리공단 노동조합 양성평등위원회 충북지부</strong>가 필요한 제도와 상담 절차를 안내합니다.</p>
-        <div class="actions"><button class="primary" onclick="openMenuModal()">안내 메뉴 보기 →</button><button type="button" class="ghost" id="openLeave" aria-haspopup="dialog" aria-controls="leaveDialog">휴가 일수 계산기</button><button class="ghost" onclick="openModal('principles')">안내 원칙 보기</button></div>
-        <div class="trust"><span><b>✓</b> 로그인 없이 이용</span><span><b>✓</b> 입력 내용 전송·저장 안 함</span><span><b>✓</b> 노동조합 상담 안내</span></div>
+        <div class="hero-cover">
+          <div class="cover-art" aria-hidden="true"><i></i><i></i><i></i></div>
+          <span class="eyebrow">조합원을 위한 24시간 권리 안내</span>
+          <h1>함께 만드는<br><span class="brush">행복한 일터</span></h1>
+          <p class="lead">직장 내 성차별과 성희롱부터 임신·출산·돌봄까지,<br class="wide-break"> 필요한 제도와 상담 절차를 안내합니다.</p>
+        </div>
+        <div class="actions">
+          <button class="primary" onclick="openMenuModal()"><span class="tool-icon menu-icon" aria-hidden="true"></span><span>안내 메뉴 보기</span></button>
+          <button type="button" class="ghost" id="openLeave" aria-haspopup="dialog" aria-controls="leaveDialog"><span class="tool-icon calendar-icon" aria-hidden="true"></span><span>휴가 일수 계산기</span></button>
+        </div>
+        <div class="hero-meta"><div class="trust"><span>로그인 없이 이용</span><span>입력 내용 전송·저장 안 함</span></div><button type="button" class="principles" onclick="openModal('principles')">안내 원칙 보기</button></div>
       </section>
       <section class="chat-wrap" id="chat" aria-label="주택관리공단 노동조합 양성평등위원회 충북지부 온라인 안내">
-        <div class="halo"></div><div class="dots"></div>
+        
         <div class="chat">
-          <div class="chat-head"><div class="avatar"><img src="union-symbol.png" alt="주택관리공단 노동조합 심볼"></div><div class="who"><b>주택관리공단 노동조합 양성평등위원회 충북지부</b><small>조합원을 위한 온라인 정보 안내</small></div><span class="online" title="온라인"></span></div>
+          <div class="chat-head"><div class="avatar"><img src="union-symbol.png" alt="주택관리공단 노동조합 심볼"></div><div class="who"><b>조합원 권리 안내</b><small>주택관리공단 노동조합 양성평등위원회 충북지부</small></div><span class="online" title="온라인"></span></div>
           <div class="messages" id="messages">
-            <div class="msg bot">안녕하세요. 주택관리공단 노동조합 양성평등위원회 충북지부 온라인 안내입니다. 궁금한 분야를 선택해 주세요.<small>방금</small></div>
-            <div class="msg bot">아래 주제를 고르거나, 편한 말로 상황을 알려주세요.<small>방금</small></div>
+            <div class="msg bot">안녕하세요. 어떤 안내가 필요하세요?<br>아래에서 분야와 질문을 고르거나 궁금한 내용을 입력해 주세요.<small>양성평등위원회 충북지부</small></div>
           </div>
           <div class="typing" id="typing"><i></i><i></i><i></i></div>
           <div class="topics" id="topics"></div>
@@ -68,7 +72,7 @@
           <form class="composer" onsubmit="send(event)"><input id="input" autocomplete="off" aria-label="안내 검색어" placeholder="메뉴를 선택하거나 핵심 단어를 입력해 주세요" /><button class="send" aria-label="보내기">↑</button></form>
         </div>
         <div class="quick-actions" aria-label="상담 바로가기"><button onclick="quickContact()">고충상담원 확인</button><button onclick="quickUnion()">노동조합 문의 안내</button></div>
-        <div class="notice"><span class="lock">🔒</span><span><b>개인정보를 입력하지 마세요</b>입력 내용은 서버로 전송하거나 저장하지 않으며, 브라우저를 닫으면 사라집니다. 이 화면은 정보 안내용으로 정식 신고 접수창구나 법률 자문을 대신하지 않습니다. 제도 신청·상담·신고 전 최신 공단 규정과 담당자 안내를 확인해 주세요.</span></div>
+        <div class="notice"><span class="privacy-icon" aria-hidden="true"></span><span><b>개인정보를 입력하지 마세요</b>입력 내용은 서버로 전송하거나 저장하지 않으며, 브라우저를 닫으면 사라집니다. 이 화면은 정보 안내용으로 정식 신고 접수창구나 법률 자문을 대신하지 않습니다. 제도 신청·상담·신고 전 최신 공단 규정과 담당자 안내를 확인해 주세요.</span></div>
       </section>
     </main>
     <footer class="site-foot"><strong>최종 업데이트: 2026년 12월 3일</strong><span>콘텐츠 관리자: 주택관리공단 노동조합 충북지부장 유미르</span></footer>
@@ -226,6 +230,51 @@
 #forecastRows time{color:#38564c;font-weight:750}
 #forecastRows strong{color:#155946;font-size:1.08rem}
 #forecastRows .forecast-note{margin:4px 0 0;font-size:.88rem;color:#415a51}
+
+/* Committee homepage */
+:root{--paper:#f7f7f2;--ink:#162e29;--green:#14634f;--mint:#e6f0e7}
+body{font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+.shell{background:var(--paper)}
+.shell nav{max-width:1280px;height:84px;padding:0 32px;border-bottom:1px solid #d9e1d9}
+.brand{gap:10px;font-size:14px;line-height:1.4}.mark{border:0;box-shadow:none;background:transparent}
+.navlinks{gap:24px}.nav-cta{background:#183f34;box-shadow:none;border-radius:10px;padding:12px 16px}
+.gpt-link{margin-right:16px;color:#4c6057}
+main{max-width:1280px;align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);padding:42px 32px 44px;gap:30px;min-height:0}
+.hero{min-width:0;text-align:left}
+.hero-cover{position:relative;isolation:isolate;overflow:hidden;background:#123f36;border-radius:24px;padding:clamp(26px,3.2vw,48px);color:#fff}
+.cover-art{position:absolute;inset:0;overflow:hidden;z-index:-1;background:linear-gradient(128deg,#103e34 28%,#165842)}
+.cover-art i{position:absolute;right:-20%;bottom:-9%;width:58%;aspect-ratio:1/1.6;border:1.4em solid #a6cb90;border-radius:50% 50% 0 0;transform:rotate(33deg);opacity:.23}
+.cover-art i:nth-child(2){right:-10%;bottom:-33%;border-color:#bedb9a;opacity:.2}
+.cover-art i:nth-child(3){right:0;bottom:-57%;border-color:#d9e29a;opacity:.18}
+.eyebrow{padding:0;border:0;border-radius:0;background:none;color:#d3e9cb;font-size:14px;letter-spacing:.015em}
+.eyebrow:before{content:"";width:22px;height:2px;background:#c9df93}
+h1{font-family:"Batang","AppleMyungjo","바탕",serif;font-size:clamp(42px,4.7vw,72px);letter-spacing:-.055em;line-height:1.14;margin:38px 0 24px}
+.brush{color:#e3efc0}.brush:after{display:none}
+.lead{color:#f1f5ec;font-size:16px;line-height:1.7;margin:0;max-width:34em}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.actions .primary,.actions #openLeave{display:flex;align-items:center;justify-content:flex-start;gap:12px;text-align:left;padding:19px 15px;border-radius:15px;border:1px solid #cad8cc;background:#fff;color:#173e31;font-weight:750;font-size:16px;box-shadow:none}
+.actions .primary:hover,.actions #openLeave:hover{background:#edf4e9;border-color:#7c9f8a;transform:none}
+.tool-icon{width:32px;height:32px;position:relative;flex:none;border-radius:9px;background:#e8f0df}
+.tool-icon:before,.tool-icon:after{content:"";position:absolute}
+.menu-icon:before{width:5px;height:5px;left:9px;top:9px;background:#34664a;box-shadow:8px 0 #34664a,0 8px #34664a,8px 8px #34664a;border-radius:1px}
+.calendar-icon{background:#e5edf5}.calendar-icon:before{inset:8px 7px 7px;border:1.6px solid #45627d;border-radius:3px}.calendar-icon:after{height:2px;left:8px;right:8px;top:13px;background:#45627d}
+.hero-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 2px 12px}
+.trust{flex-wrap:wrap;width:auto;justify-content:flex-start;gap:8px 14px;font-size:12px;color:#445c52}
+.trust span:before{content:"✓";color:#267552;font-weight:bold}
+.principles{border:0;background:none;color:#52665c;font-size:13px;text-decoration:underline;text-underline-offset:4px;padding:8px 0}
+.chat-wrap{min-width:0}.chat{height:clamp(510px,66vh,700px);border:1px solid #cdd9d0;background:#fff;border-radius:21px;box-shadow:0 12px 32px #2847330d}
+.chat-head{padding:17px 21px;background:#fff;border-bottom:1px solid #dce4dc}.avatar{width:42px;height:42px;border-radius:12px;box-shadow:none}.avatar img{width:35px;height:35px}
+.who b{font-size:19px;letter-spacing:-.055em}.who small{font-size:12px;color:#566c60}
+.messages{background:#f7f9f5}.bot{background:white;color:#263d31;border:1px solid #dce5da}.msg,.msg.long,.msg.guide{font-size:15px}.msg small,.source{font-size:12px}
+.topics{padding-top:12px}.topics,.chips{scrollbar-width:thin;scrollbar-color:#acbfae transparent}.topic,.chip{font-size:13px}.topic.active{background:#1a5846}.topic.active,.topic:hover,.chip:hover{border-color:#719c85}
+.composer{padding:12px 15px}.composer input{font-size:16px}.quick-actions,.notice{width:100%;box-shadow:none}.quick-actions button{font-size:14px;padding:12px;background:#fff;border-color:#cbd8cf}
+.notice{background:transparent;border:0;border-top:1px solid #d7dfd6;border-radius:0;padding:14px 0;align-items:flex-start;font-size:13px;line-height:1.65;margin-top:12px}
+.privacy-icon{width:13px;height:11px;border:1.6px solid #587062;border-radius:3px;margin:9px 4px 0;flex:none;position:relative}.privacy-icon:before{content:"";position:absolute;left:2px;top:-7px;width:6px;height:6px;border:1.5px solid #587062;border-bottom:0;border-radius:5px 5px 0 0}
+.modal-card{border:1px solid #d9e2d7;padding:24px;border-radius:20px}.modal-head{padding-bottom:12px;border-bottom:1px solid #e1e7df}.modal-title{font-size:21px}.modal-body{font-size:16px}.modal-actions button{font-size:14px}.site-foot{max-width:1216px;border-top:1px solid #d6dfd6;padding:18px 18px 26px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px}
+:where(button,a,input,select):focus-visible{outline:3px solid #347ea2;outline-offset:3px}
+@media(max-width:900px){main{grid-template-columns:1fr;max-width:740px;gap:24px;padding-top:24px}.chat-wrap{max-width:none}.hero-cover{padding:32px}.navlinks{display:flex;gap:12px}.shell nav{padding:0 20px}.hero-meta{justify-content:space-between}.hero h1{margin:22px 0 16px}}
+@media(max-width:680px){.shell nav{height:auto;min-height:66px;padding:10px 15px;flex-wrap:wrap;gap:6px}.navlinks{order:3;flex:1 0 100%;justify-content:space-around;border-top:1px solid #e0e6dc;margin-top:4px;font-size:13px}.navlinks button{padding:8px}.gpt-link{display:none}.nav-cta{max-width:none;font-size:12px;padding:10px}.brand{flex:1}.shell .brand span:last-child{max-width:none}.hero-cover{padding:23px;border-radius:18px}.hero h1{font-size:43px}.lead{font-size:15px;padding:0}.wide-break{display:none}main{padding:16px 14px 28px;gap:16px}.actions{gap:8px;margin:10px 0}.actions .primary,.actions #openLeave{padding:13px 8px;gap:6px;justify-content:center;font-size:14px}.tool-icon{width:30px;height:30px}.hero-meta{gap:3px 10px}.trust{font-size:11px;gap:8px}.principles{font-size:12px}.chat{height:clamp(500px,76svh,670px)}.chat-head{padding:13px}.avatar{flex-basis:42px}.who b{font-size:17px}.messages{padding:14px 12px}.site-foot{justify-content:center}.chat-wrap{scroll-margin-top:8px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 <dialog id="leaveDialog" aria-labelledby="leaveHeading">
 <header><h2 id="leaveHeading">휴가 일수 계산기</h2><button type="button" class="modal-close" aria-label="휴가 창 닫기" id="closeLeave">×</button></header>
@@ -375,4 +424,3 @@ event.oninput=second.oninput=special;
 </script>
 </body>
 </html>
-
