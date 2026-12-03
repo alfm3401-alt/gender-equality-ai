@@ -67,11 +67,11 @@
           <div class="chips" id="chips"></div>
           <form class="composer" onsubmit="send(event)"><input id="input" autocomplete="off" aria-label="안내 검색어" placeholder="메뉴를 선택하거나 핵심 단어를 입력해 주세요" /><button class="send" aria-label="보내기">↑</button></form>
         </div>
-        <div class="quick-actions" aria-label="상담 바로가기"><button onclick="quickContact()">고충상담원 확인</button><button onclick="quickUnion()">노동조합 문의 안내</button></div>
+        <div class="quick-actions" aria-label="상담 바로가기"><button onclick="quickContact()">고충상담원 확인</button><button onclick="quickUnion()">노동조합 문의 안내</button><button type="button" id="openLeave" aria-haspopup="dialog">내 휴가 확인</button></div>
         <div class="notice"><span class="lock">🔒</span><span><b>개인정보를 입력하지 마세요</b>입력 내용은 서버로 전송하거나 저장하지 않으며, 브라우저를 닫으면 사라집니다. 이 화면은 정보 안내용으로 정식 신고 접수창구나 법률 자문을 대신하지 않습니다. 제도 신청·상담·신고 전 최신 공단 규정과 담당자 안내를 확인해 주세요.</span></div>
       </section>
     </main>
-    <footer class="site-foot"><strong>최종 업데이트: 2026년 8월 19일</strong><span>콘텐츠 관리자: 주택관리공단 노동조합 충북지부장 유미르</span></footer>
+    <footer class="site-foot"><strong>최종 업데이트: 2026년 12월 3일</strong><span>콘텐츠 관리자: 주택관리공단 노동조합 충북지부장 유미르</span></footer>
   </div>
   <div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="closeModal(event)">
     <div class="modal-card" tabindex="-1">
@@ -178,6 +178,111 @@
     function openTopic(name){showTopic(name);setTimeout(()=>document.getElementById('chat').scrollIntoView({behavior:'smooth',block:'center'}),20)}
     const topicBox=document.getElementById('topics');Object.keys(menu).forEach((name,i)=>{const b=document.createElement('button');b.className='topic'+(i?'':' active');b.textContent=name;b.onclick=()=>showTopic(name);topicBox.appendChild(b)});showTopic(Object.keys(menu)[0]);
   </script>
+<style>
+#leaveDialog{box-sizing:border-box;border:0;border-radius:20px;padding:0;color:#193e35;width:min(580px,94vw);max-height:88vh;max-height:88dvh;box-shadow:0 18px 70px #14352f40}
+#leaveDialog::backdrop{background:#132e28aa}#leaveDialog header{position:sticky;top:0;background:white;padding:16px 20px;border-bottom:1px solid #d9e7df;display:flex;align-items:center;justify-content:space-between;z-index:1}#leaveDialog h2{font-size:1.25rem;margin:0}#leaveDialog section{padding:18px 20px}#leaveDialog section+section{border-top:1px solid #d9e7df}#leaveDialog h3{font-size:1.08rem;margin:0 0 10px}#leaveDialog label{display:block;margin:10px 0;font-weight:650}#leaveDialog input,#leaveDialog select{font:inherit;width:100%;min-width:0;box-sizing:border-box;background:white;color:#193e35;border:1px solid #a3bbb1;border-radius:9px;padding:9px;margin-top:4px}#leaveDialog output{display:block;white-space:pre-line;background:#eef6f1;padding:12px;border-radius:10px;line-height:1.65}#leaveDialog p{font-size:.9rem;line-height:1.55;margin:8px 0}#leaveDialog [hidden]{display:none}
+.quick-actions #openLeave{grid-column:1/-1;background:#e7f3ed;color:#125d48}
+</style>
+<dialog id="leaveDialog" aria-labelledby="leaveHeading">
+<header><h2 id="leaveHeading">내 휴가 확인</h2><button type="button" class="modal-close" aria-label="휴가 창 닫기" id="closeLeave">×</button></header>
+<section><h3>연차 · 장기재직휴가</h3><p id="leaveToday"></p>
+<label>입사일<input type="date" id="hireDate"></label>
+<label>직전 1년 출근율<select id="attendance"><option value="normal">80% 이상으로 가정</option><option value="low">80% 미만</option></select></label>
+<label hidden id="monthLabel">산정 대상 기간의 개근 월수<input id="fullMonths" type="number" step="1" min="0" max="12"></label>
+<output id="serviceAnswer" aria-live="polite"></output></section>
+<section><h3>특별휴가</h3><label>휴가 사유<select id="leaveReason"><option value="">사유를 선택하세요</option></select></label>
+<label hidden id="eventLabel"><span></span><input type="date" id="leaveEvent"></label>
+<label hidden id="secondLabel"><span></span><input type="date" id="leaveSecond"></label>
+<output id="specialAnswer" aria-live="polite"></output>
+<p>취업규칙 제24·25·29·30조 및 부칙(2026.9.22. 개정). 휴가는 사전 허가가 원칙이며, 휴가지역에 따라 최소 왕복 소요일을 추가할 수 있습니다. 휴일은 원칙적으로 제외하되 연차 외 휴가가 1개월 이상 계속되면 포함합니다.</p></section></dialog>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const dialog=$('leaveDialog'), hire=$('hireDate'), reason=$('leaveReason'), event=$('leaveEvent'), second=$('leaveSecond');
+const day=86400000, iso=d=>d.toISOString().slice(0,10), date=s=>new Date(s+'T00:00:00Z'), plus=(d,n)=>new Date(+d+n*day);
+function anniversary(d,months){
+  const target=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+months,1));
+  const last=new Date(Date.UTC(target.getUTCFullYear(),target.getUTCMonth()+1,0)).getUTCDate();
+  return new Date(Date.UTC(target.getUTCFullYear(),target.getUTCMonth(),d.getUTCDate()>last?last+1:d.getUTCDate()));
+}
+const today=date(new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()));
+const year=today.getUTCFullYear();
+hire.max=iso(today);$('leaveToday').textContent=iso(today)+' 기준 · 입사일 기준 예상 발생분입니다. 사용·이월 내역과 공단 인사기록은 반영하지 않습니다.';
+function yearsAt(d,ref){let y=ref.getUTCFullYear()-d.getUTCFullYear();return y-Number(anniversary(d,y*12)>ref)}
+function service(){
+ const output=$('serviceAnswer'), monthly=$('monthLabel');monthly.hidden=true;
+ if(!hire.value||!hire.validity.valid){output.textContent='오늘까지의 입사일을 입력하세요.';return}
+ const h=date(hire.value), years=yearsAt(h,today), lines=[];
+ const firstYearMonths=[];
+ for(let m=1;m<=11;m++){const earned=anniversary(h,m);if(earned.getUTCFullYear()===year && earned<=today)firstYearMonths.push(earned)}
+ if(firstYearMonths.length||years===0)lines.push('첫해 월별 연차 · 올해 오늘까지 최대 '+firstYearMonths.length+'일 (해당 월을 모두 개근한 경우)');
+ const n=year-h.getUTCFullYear(), granted=anniversary(h,n*12);
+ if(n>=1){
+  const projected=granted>today?'발생 예정':'발생 기준';
+  if($('attendance').value==='normal')lines.push('올해 입사기념일 연차 · '+Math.min(25,15+Math.floor((n-1)/2))+'일 ('+iso(granted)+' '+projected+', 계속 재직 및 출근율 80% 이상 기준)');
+  else{monthly.hidden=false;const input=$('fullMonths');lines.push('출근율 80% 미만 · '+(input.value!==''&&input.validity.valid?input.value+'일':'개근한 달마다 1일')+' ('+iso(granted)+' 직전 1년 기준)')}
+ }
+ if(h<date('2020-07-06'))lines.push('2020.7.6. 이전 입사자는 부칙상 종전 규정 적용 대상입니다. 위 연차 수치는 현행 산식의 참고값이며 실제 부여분은 인사담당자에게 확인하세요.');
+ lines.push('장기재직휴가 · 재직기간 산입 제외와 사용 이력이 없다고 가정합니다.');
+ const tiers=[[5,10,3,'2026-06-23'],[10,20,5,'2026-01-01'],[20,null,7,'2026-01-01']];
+ let shown=false;
+ for(const [start,end,count,base] of tiers){
+  const atBase=yearsAt(h,date(base));
+  const extended=end && atBase>=end-2 && atBase<end;
+  const from=new Date(Math.max(+anniversary(h,start*12),+date(base)));
+  const until=extended?date('2028-09-22'):end?plus(anniversary(h,end*12),-1):null;
+  if(from<=today&&(!until||today<=until)){shown=true;lines.push(start+'년 구간 '+count+'일 · '+iso(from)+' ~ '+(until?iso(until):'재직 중')+(extended?' (도입 특례)':''))}
+ }
+ if(!shown&&years<5)lines.push('현재 미대상 · '+iso(anniversary(h,60))+'부터 5년 구간 3일 예상');
+ lines.push('구간당 1회 부여, 1일 단위 사용. 휴직·정직·직위해제·강등에 따른 미근무 기간은 원칙적으로 제외합니다. 규정상 임신·육아 목적의 1년 이하 휴직, 법적 의무 수행 및 공무상 질병·부상 휴직은 산입합니다.');
+ output.textContent=lines.join('\n\n');
+}
+const noWindow='규칙에 일률적인 사용 시작일·마감일이 명시되어 있지 않습니다. 사유 발생일과 근무표를 기준으로 승인 일정을 확인하세요.';
+const groups={
+ '결혼 · 입양 · 조사':[
+ ['본인 결혼','5일'],['자녀 결혼','1일'],['입양특례법에 의한 입양','20일'],['배우자 또는 본인·배우자의 부모 사망','5일'],['본인·배우자의 조부모 또는 외조부모 사망','3일'],['본인·배우자의 형제·자매 사망','3일'],['자녀 또는 자녀의 배우자 사망','3일']],
+ '임신 · 출산':[
+ ['배우자 출산 · 단태아','20일','partner'],['배우자 출산 · 다태아','25일','partner'],['본인 출산 · 단태아','90일 · 출산 후 45일 이상','birth'],['본인 출산 · 미숙아(단태아)','100일 · 출산 후 45일 이상','birth'],['본인 출산 · 다태아','120일 · 출산 후 60일 이상','birth'],['배우자 임신검진 동행','10일 이내','배우자 임신기간 중 검진 동행 시 사용합니다.']],
+ '유산 · 사산':[[15,10],[21,30],[27,60],[28,90]].map(([w,n],i)=>[['본인 · 임신 15주 이내','본인 · 16~21주','본인 · 22~27주','본인 · 28주 이상'][i],n+'일','loss',n]).concat([['배우자 유산·사산','5일 (최초 3일 유급)','partnerLoss']]),
+ '난임치료':[['인공수정 등','회당 2일','fertility'],['동결배아 이식','회당 3일','fertility'],['난자 채취 체외수정','회당 4일','retrieval'],['정자 채취','유급 1일','sperm']],
+ '가족돌봄':[['휴원·휴교 또는 졸업 후 다음 학교 입학 전 돌봄','연간 10일 이내','care'],['자녀·손자녀의 학교 공식 행사 또는 교사 상담','연간 10일 이내','care'],['미성년 또는 장애인 자녀·손자녀의 병원 진료 동행','연간 10일 이내','care'],['가족의 질병·사고·노령 등으로 돌봄','연간 10일 이내','care']],
+ '기타':[['생리휴가','월 1회 · 무급','해당 월에 신청합니다.'],['재해 피해 또는 재해지역 자원봉사','5일 이내'],['공가 · 전보 부임','3일 이내','부임기간 중 사용합니다.'],['공가 · 소환, 투표, 병역, 건강검진, 헌혈 등','정해진 일수 없음','업무 관련 법원 소환, 법률상 투표·업무, 재해로 출근 불가, 법정 병역·훈련, 법정 건강진단·검진, 헌혈 등 해당 사유의 일정으로 확인합니다.']]
+};
+const choices=[];
+for(const [name,rows] of Object.entries(groups)){const group=document.createElement('optgroup');group.label=name;for(const row of rows){group.append(new Option(row[0],String(choices.length)));choices.push(row)}reason.append(group)}
+function dateField(id,label){const el=$(id);el.hidden=!label;el.firstElementChild.textContent=label||''}
+function special(){
+ const row=reason.value===''?null:choices[Number(reason.value)];
+ const [name,amount,mode,n]=row||[];
+ const labels={partner:['출산예정일','실제 출산일'],birth:['휴가 시작 예정일'],loss:['유산·사산일'],partnerLoss:['배우자 유산·사산일'],fertility:['시술일'],retrieval:['난자 채취일','시술일'],sperm:['정자 채취일']};
+ const fields=labels[mode]||[];dateField('eventLabel',fields[0]);dateField('secondLabel',fields[1]);
+ const d=event.value?date(event.value):null, e=second.value?date(second.value):null;
+ const lines=row?[amount]:['사유를 선택하면 휴가 일수와 사용 조건을 확인할 수 있습니다.'];
+ if(row)switch(mode){
+ case 'partner':lines.push('출산예정일 50일 전부터 실제 출산일 기준 120일 이내. 3회까지 분할 신청·사용할 수 있습니다.', '시작 가능일 · '+(d?iso(plus(d,-50)):'예정일 입력 시 표시'), '사용기한 · '+(e?iso(plus(e,119))+' (출산일을 첫날로 센 120일째, 최종 마감일은 담당부서 확인)':'실제 출산일 입력 시 표시'));break;
+ case 'birth':lines.push('시작일부터 연속 사용 시 '+(d?iso(d)+' ~ '+iso(plus(d,parseInt(amount)-1)):'시작일을 입력하면 종료 예정일을 표시합니다.')+' · 실제 출산일에 따라 산후 확보 기간을 확인하세요.');break;
+ case 'loss':lines.push('유산·사산한 날부터 '+n+'일까지'+(d?' · '+iso(d)+' ~ '+iso(plus(d,n-1)):''),'모자보건법 제14조제1항에 해당하지 않는 인공임신중절은 적용 제외입니다.');break;
+ case 'partnerLoss':lines.push('유산·사산일부터 20일 이내 청구'+(d?' · '+iso(d)+'부터 '+iso(plus(d,19))+'이 20일째입니다.':'')+' 청구기한과 실제 휴가 일정은 구분해 확인하세요. 모자보건법 제14조제1항에 해당하지 않는 인공임신중절은 적용 제외입니다.');break;
+ case 'sperm':lines.push('정자 채취일 당일'+(d?' · '+iso(d):''));break;
+ case 'fertility':case 'retrieval':
+ lines.push('여성 직원 연간 6일 이내, 최초 4일 유급. '+(mode==='retrieval'?'채취일과 시술일 모두 포함. 나머지 2일은 각 날짜 전날 또는 이후 2일 이내, 필수 진료일 중 선택합니다.':'시술일 포함. 나머지는 전날 또는 이후 2일 이내, 필수 진료일 중 선택합니다.'));
+ for(const [label,dt] of [[fields[0],d],[fields[1],e]])if(label&&dt)lines.push(label+' 전날 '+iso(plus(dt,-1))+' · 당일 '+iso(dt)+' · 이후 '+iso(plus(dt,1))+' ~ '+iso(plus(dt,2)));
+ break;
+ case 'care':lines.push('해당 돌봄 사유 발생 시 사용하며 모든 가족돌봄 사유를 합산합니다. 원칙적으로 무급이며 자녀 돌봄은 연 2일까지 유급(자녀 2명 이상·장애인 자녀·한부모는 3일). 질병·사고·노령 사유의 자녀 유급분은 미성년 또는 장애인 자녀에 한합니다. 손자녀는 이 유급분에 포함되지 않습니다.');break;
+ default:lines.push(mode||noWindow)
+ }
+ if((mode==='partner'||mode==='partnerLoss')&&((e||d)&&iso(e||d)<'2026-09-18'))lines.push('2026.9.18. 이전 사례는 개정 적용 여부를 담당부서에 확인하세요.');
+ if(['fertility','retrieval','sperm'].includes(mode)&&d&&iso(d)<'2026-11-27')lines.push('2026.11.27. 전 시술은 종전 기준 확인이 필요합니다.');
+ $('specialAnswer').textContent=lines.join('\n\n')
+}
+$('openLeave').onclick=()=>{service();special();dialog.showModal()};
+$('closeLeave').onclick=()=>dialog.close();
+dialog.addEventListener('close',()=>{for(const field of [hire,event,second,$('fullMonths'),reason])field.value='';$('attendance').selectedIndex=0;service();special()});
+reason.onchange=()=>{event.value='';second.value='';special()};
+for(const field of [hire,$('attendance'),$('fullMonths')])field.oninput=service;
+event.oninput=second.oninput=special;
+})();
+</script>
 </body>
 </html>
 
